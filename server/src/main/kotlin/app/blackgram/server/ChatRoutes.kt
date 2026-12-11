@@ -344,17 +344,15 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
             val verifier = JWT.require(Algorithm.HMAC256(cfg.jwtSecret)).withIssuer(cfg.jwtIssuer).build()
             val jwt = verifier.verify(rawToken)
             val userId = jwt.getClaim("uid").asLong() ?: error("no uid")
-            val jti = jwt.getClaim("jti").asString()
+            val jti = jwt.getClaim("jti").asString()?.takeIf { it.isNotBlank() } ?: error("no jti")
             dbQuery {
                 val u = Users.selectAll().where { Users.id eq userId }.singleOrNull() ?: error("no user")
                 if (u[Users.isBanned]) error("banned")
-                if (jti != null) {
-                    val s = UserSessions.selectAll().where {
-                        (UserSessions.jti eq jti) and (UserSessions.userId eq userId)
-                    }.singleOrNull() ?: error("no session")
-                    if (s[UserSessions.revokedAt] != null || s[UserSessions.expiresAt].isBefore(Instant.now())) {
-                        error("revoked")
-                    }
+                val s = UserSessions.selectAll().where {
+                    (UserSessions.jti eq jti) and (UserSessions.userId eq userId)
+                }.singleOrNull() ?: error("no session")
+                if (s[UserSessions.revokedAt] != null || !s[UserSessions.expiresAt].isAfter(Instant.now())) {
+                    error("revoked")
                 }
             }
             userId
