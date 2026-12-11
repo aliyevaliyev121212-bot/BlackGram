@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.PersonSearch
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -77,6 +78,7 @@ import java.util.UUID
 fun ChatsScreen(
     onOpenChat: (Long, String) -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenMenu: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var chats by remember { mutableStateOf<List<ChatDto>>(emptyList()) }
@@ -99,8 +101,11 @@ fun ChatsScreen(
     Scaffold(
         topBar = {
             BlackgramTopBar(
-                title = "Чаты",
+                title = "BlackGram",
                 trailing = {
+                    IconButton(onClick = onOpenMenu) {
+                        Icon(Icons.Filled.Menu, contentDescription = "Меню")
+                    }
                     IconButton(onClick = onOpenSearch) {
                         Icon(Icons.Filled.PersonSearch, contentDescription = "Найти пользователя")
                     }
