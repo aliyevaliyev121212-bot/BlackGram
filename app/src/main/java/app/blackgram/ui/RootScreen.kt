@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.weight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Chat
@@ -116,9 +118,23 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("BLACKGRAM", color = GoldPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
-                    Text("@${user.username}", style = MaterialTheme.typography.bodySmall)
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            backStack.clear()
+                            backStack.add(AppRoute.Profile)
+                            scope.launch { drawerState.close() }
+                        },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 52.dp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(user.displayName.ifBlank { "BLACKGRAM" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("@${user.username}", style = MaterialTheme.typography.bodySmall, color = GoldPrimary)
+                        }
+                    }
+                    Text("BLACKGRAM", color = GoldPrimary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
                 }
                 menuItems.forEach { (label, route) ->
                     NavigationDrawerItem(
