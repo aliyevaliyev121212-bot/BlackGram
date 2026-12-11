@@ -12,6 +12,7 @@ import io.ktor.server.request.receiveMultipart
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondFile
+import io.ktor.utils.io.jvm.javaio.toInputStream
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -166,7 +167,7 @@ suspend fun ApplicationCall.receiveUpload(
     receiveMultipart().forEachPart { part ->
         try {
             if (part is PartData.FileItem && result == null) {
-                result = part.streamProvider().use { storage.save(it, allowDocuments) }
+                result = part.provider().toInputStream().use { storage.save(it, allowDocuments) }
             }
         } finally {
             part.dispose()

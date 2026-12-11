@@ -244,7 +244,7 @@ fun Route.ownerRoutes(storage: FileStorage, urls: Urls) {
                             it[PremiumSubscriptions.days] = req.days
                             it[PremiumSubscriptions.priceStars] = 0
                             it[PremiumSubscriptions.grantedBy] = owner
-                            it[PremiumSubscriptions.source] = "OWNER"
+                            it[PremiumSubscriptions.subscriptionSource] = "OWNER"
                             it[PremiumSubscriptions.startsAt] = base
                             it[PremiumSubscriptions.expiresAt] = next
                         }

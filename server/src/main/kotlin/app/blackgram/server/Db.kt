@@ -76,7 +76,7 @@ object PremiumSubscriptions : Table("premium_subscriptions") {
     val days = integer("days")
     val priceStars = long("price_stars").default(0L)
     val grantedBy = long("granted_by").nullable()
-    val source = varchar("source", 16)
+    val subscriptionSource = varchar("source", 16)
     val startsAt = timestamp("starts_at")
     val expiresAt = timestamp("expires_at")
     val createdAt = timestamp("created_at").clientDefault { Instant.now() }

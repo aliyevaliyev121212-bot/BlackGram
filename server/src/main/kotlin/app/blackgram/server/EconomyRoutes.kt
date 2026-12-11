@@ -130,7 +130,7 @@ fun Route.economyRoutes() {
                     it[PremiumSubscriptions.days] = days
                     it[PremiumSubscriptions.priceStars] = price
                     it[PremiumSubscriptions.grantedBy] = null
-                    it[PremiumSubscriptions.source] = "PURCHASE"
+                    it[PremiumSubscriptions.subscriptionSource] = "PURCHASE"
                     it[PremiumSubscriptions.startsAt] = base
                     it[PremiumSubscriptions.expiresAt] = next
                 }
@@ -157,7 +157,7 @@ fun Route.economyRoutes() {
                             id = it[PremiumSubscriptions.id],
                             days = it[PremiumSubscriptions.days],
                             priceStars = it[PremiumSubscriptions.priceStars],
-                            source = it[PremiumSubscriptions.source],
+                            source = it[PremiumSubscriptions.subscriptionSource],
                             startsAt = it[PremiumSubscriptions.startsAt].toString(),
                             expiresAt = it[PremiumSubscriptions.expiresAt].toString(),
                             createdAt = it[PremiumSubscriptions.createdAt].toString(),

@@ -30,7 +30,7 @@ private suspend fun ApplicationCall.receiveApkUpload(cfg: AppConfig): ApkUpload 
                     is PartData.FileItem -> if (part.name == "apk" && tmp == null) {
                         val target = File.createTempFile("apk-", ".part", cfg.releasesDir)
                         tmp = target
-                        part.streamProvider().use { input ->
+                        part.provider().toInputStream().use { input ->
                             var total = 0L
                             target.outputStream().use { out ->
                                 val buf = ByteArray(64 * 1024)
