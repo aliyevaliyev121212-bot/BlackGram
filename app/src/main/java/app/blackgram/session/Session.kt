@@ -14,6 +14,13 @@ object Session {
         ApiClient.token = p.getString("token", null)
     }
 
+    fun getBoolean(key: String, defaultValue: Boolean): Boolean =
+        prefs?.getBoolean(key, defaultValue) ?: defaultValue
+
+    fun setBoolean(key: String, value: Boolean) {
+        prefs?.edit()?.putBoolean(key, value)?.apply()
+    }
+
     fun save(token: String) {
         prefs?.edit()?.putString("token", token)?.apply()
         ApiClient.token = token
