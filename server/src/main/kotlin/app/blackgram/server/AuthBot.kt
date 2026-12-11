@@ -52,51 +52,7 @@ class AuthBotService(
     private val codeLimiter = RateLimiter(maxHits = 5, windowMs = 60_000)
     private val random = SecureRandom()
 
-    fun start(scope: CoroutineScope): Job = scope.launch(Dispatchers.IO) { pollLoop() }
-
-    suspend fun sendDirect(telegramUserId: Long, html: String) {
-        withContext(Dispatchers.IO) {
-            api.sendMessage(telegramUserId.toString(), html)
-        }
-    }
-
-    private suspend fun pollLoop() {
-        runCatching { api.call("deleteWebhook") }
-        var offset = 0L
-        log.info("BLACKGRAM AUTH BOT @${cfg.authBotUsername} запущен")
-        while (currentCoroutineContext().isActive) {
-            try {
-                val updates = api.call(
-                    "getUpdates",
-                    buildJsonObject {
-                        put("offset", offset)
-                        put("timeout", 30)
-                        putJsonArray("allowed_updates") { add("message"); add("callback_query") }
-                    },
-                    timeoutSec = 45,
-                ).jsonArray
-                for (u in updates) {
-                    val obj = u.jsonObject
-                    offset = obj["update_id"]!!.jsonPrimitive.long + 1
-                    try {
-                        handle(obj)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        log.warn("AUTH BOT ошибка обработки: ${e.message}")
-                    }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: TelegramException) {
-                log.warn("AUTH BOT Telegram API: ${e.code} ${e.message}")
-                delay(((e.retryAfter ?: if (e.code == 409) 15 else 5) * 1000L))
-            } catch (e: Exception) {
-                log.warn("AUTH BOT сбой опроса: ${e.message}")
-                delay(5_000)
-            }
-        }
-    }
+    suspend fun handleUpdate(update: JsonObject) = handle(update)
 
     private suspend fun handle(update: JsonObject) {
         update["callback_query"]?.jsonObject?.let { handleCallback(it); return }
@@ -154,15 +110,19 @@ class AuthBotService(
     private suspend fun sendWelcome(chatId: Long) {
         send(
             chatId,
-            "🔐 <b>BLACKGRAM AUTH BOT</b>\n\n" +
-                "Здесь вы получаете внутренний виртуальный номер BLACKGRAM и одноразовые коды подтверждения.\n" +
-                "⚠️ Мы никогда не запрашиваем пароль или коды входа Telegram.\n\n" +
-                "При первой регистрации на сервере вам начисляется приветственный бонус <b>1000 STARS</b>.",
+            "🖤 <b>BLACKGRAM</b>\n\n" +
+                "Один бот для двух функций:\n" +
+                "📲 скачивание приложения и обновления;\n" +
+                "🔐 регистрация, виртуальный номер и коды входа.\n\n" +
+                "⚠️ Мы никогда не запрашиваем пароль или коды входа Telegram.\n" +
+                "При первой регистрации на сервере начисляется приветственный бонус <b>1000 STARS</b>.",
             api.inlineKeyboard(
                 listOf(
+                    listOf("📲 Скачать BlackGram" to "dl:latest"),
+                    listOf("📜 Все версии APK" to "list"),
                     listOf("📱 Получить виртуальный номер" to "auth:regions"),
-                    listOf("🔑 Одноразовый код BLACKGRAM" to "auth:code"),
-                    listOf("ℹ️ Статус привязки" to "auth:status"),
+                    listOf("🔑 Получить код входа" to "auth:code"),
+                    listOf("ℹ️ Мой статус" to "auth:status"),
                 ),
             ),
         )
