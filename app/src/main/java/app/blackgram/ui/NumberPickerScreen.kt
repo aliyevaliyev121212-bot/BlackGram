@@ -93,7 +93,7 @@ fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) 
                         Column(Modifier.weight(1f)) {
                             Text("${r.code}  ·  ${r.title}", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                if (r.priceStars == 0L) "Бесплатно · автоподбор из пула (${r.digits} цифр)"
+                                if (r.priceStars == 0L) "Бесплатно · автоподбор из пула (${r.minDigits} цифр)"
                                 else "${r.priceStars} STARS · длина ${r.minDigits}–${r.maxDigits} цифр",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary,
