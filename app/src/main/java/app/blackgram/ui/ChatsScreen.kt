@@ -222,6 +222,8 @@ fun ChatDetailScreen(
     val listState = rememberLazyListState()
 
     var messages by remember { mutableStateOf<List<MessageDto>>(emptyList()) }
+    var hasOlderMessages by remember { mutableStateOf(false) }
+    var loadingOlderMessages by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var uploading by remember { mutableStateOf(false) }
@@ -233,18 +235,41 @@ fun ChatDetailScreen(
         ApiClient.chatMessages(chatId).fold(
             onSuccess = {
                 messages = it
+                hasOlderMessages = it.size >= 100
                 ApiClient.markChatRead(chatId)
             },
             onFailure = { error = it.userMessage() },
         )
     }
 
+    fun loadOlderMessages() {
+        val firstId = messages.firstOrNull()?.id ?: return
+        if (loadingOlderMessages || !hasOlderMessages) return
+        loadingOlderMessages = true
+        error = null
+        scope.launch {
+            ApiClient.chatMessages(chatId, beforeId = firstId).fold(
+                onSuccess = { older ->
+                    val knownIds = messages.mapTo(mutableSetOf()) { it.id }
+                    val uniqueOlder = older.filter { it.id !in knownIds }
+                    messages = uniqueOlder + messages
+                    hasOlderMessages = older.size >= 100
+                    if (uniqueOlder.isNotEmpty()) {
+                        listState.scrollToItem(listState.firstVisibleItemIndex + uniqueOlder.size, listState.firstVisibleItemScrollOffset)
+                    }
+                },
+                onFailure = { error = it.userMessage() },
+            )
+            loadingOlderMessages = false
+        }
+    }
+
     LaunchedEffect(chatId) {
         loadMessages()
     }
 
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+    LaunchedEffect(messages.lastOrNull()?.id) {
+        if (messages.isNotEmpty()) listState.animateScrollToItem(listState.layoutInfo.totalItemsCount - 1)
     }
 
     LaunchedEffect(chatId) {
@@ -348,6 +373,17 @@ fun ChatDetailScreen(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (hasOlderMessages) {
+                    item(key = "load_older_messages") {
+                        TextButton(
+                            onClick = { loadOlderMessages() },
+                            enabled = !loadingOlderMessages,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(if (loadingOlderMessages) "Загрузка…" else "Загрузить предыдущие сообщения")
+                        }
+                    }
+                }
                 itemsIndexed(messages, key = { _, message -> message.id }) { index, m ->
                     val messageDate = m.createdAt.take(10)
                     val previousDate = messages.getOrNull(index - 1)?.createdAt?.take(10)
