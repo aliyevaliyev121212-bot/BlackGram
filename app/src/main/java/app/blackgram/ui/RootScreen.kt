@@ -165,6 +165,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
                         onOpenChat = { id, title -> navigate(AppRoute.ChatDetail(id, title)) },
                         onOpenSearch = { navigate(AppRoute.UserSearch) },
                         onOpenMenu = { scope.launch { drawerState.open() } },
+                        compactMode = vm.compactChatMode,
                     )
                     is AppRoute.ChatDetail -> ChatDetailScreen(r.chatId, r.title, user, ::pop)
                     AppRoute.UserSearch -> UserSearchScreen(
