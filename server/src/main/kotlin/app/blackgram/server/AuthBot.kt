@@ -138,6 +138,7 @@ class AuthBotService(
         val data = cb["data"]?.jsonPrimitive?.content.orEmpty()
         when {
             data == "auth:regions" -> sendRegionPicker(chatId)
+            data == "auth:soon" -> send(chatId, "🏴‍☠️ <b>+888 Анонимный</b>\n\nСкоро в BLACKGRAM! Пока выдача этого региона ещё не открыта.")
             data == "auth:code" -> issueAndSendCode(chatId, tgUserId)
             data == "auth:status" -> sendStatus(chatId, tgUserId)
             data.startsWith("auth:num:") -> {
@@ -168,21 +169,12 @@ class AuthBotService(
     }
 
     private suspend fun sendRegionPicker(chatId: Long) {
-        val freeRegions = dbQuery {
-            Regions.selectAll()
-                .where { (Regions.enabled eq true) and (Regions.priceStars eq 0L) }
-                .orderBy(Regions.code, SortOrder.ASC)
-                .map { it[Regions.code] }
-        }
-        if (freeRegions.isEmpty()) {
-            send(chatId, "Нет доступных бесплатных регионов.")
-            return
-        }
-        val rows = freeRegions.map { code -> listOf("Выбрать $code (бесплатно)" to "auth:num:$code") }
         send(
             chatId,
-            "Выберите регион для внутреннего виртуального номера BLACKGRAM:\n(платный регион +888 доступен внутри приложения за Stars)",
-            api.inlineKeyboard(rows),
+            "🏴‍☠️ <b>+888 Анонимный</b>\\n\\nСкоро в BLACKGRAM! Мы готовим запуск анонимных номеров.",
+            api.inlineKeyboard(
+                listOf(listOf("🏴‍☠️ +888 Анонимный · Скоро" to "auth:soon")),
+            ),
         )
     }
 
