@@ -113,7 +113,7 @@ fun ChatsScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
+        Column(Modifier.fillMaxSize().background(BgObsidian).padding(padding).padding(horizontal = 10.dp)) {
             StatusBanner(error, isError = true)
             if (chats.isEmpty() && error == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -127,40 +127,45 @@ fun ChatsScreen(
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(chats, key = { it.id }) { chat ->
                         val title = chat.partner.displayName.ifBlank { chat.partner.username }
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(BgSurface)
-                                .clickable { onOpenChat(chat.id, title) }
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null)
-                            Column(Modifier.weight(1f)) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(title, fontWeight = FontWeight.SemiBold)
-                                    Text(
-                                        chat.lastMessage?.createdAt?.drop(11)?.take(5) ?: "",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = TextSecondary,
-                                    )
-                                }
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    val preview = chat.lastMessage?.let { m ->
-                                        when {
-                                            m.body.isNotBlank() -> m.body
-                                            m.attachmentType != "NONE" -> "[${m.attachmentType}]"
-                                            else -> "Сообщение"
+                        Column {
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onOpenChat(chat.id, title) }
+                                    .padding(horizontal = 6.dp, vertical = 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(13.dp),
+                            ) {
+                                UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null, size = 54.dp)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text(
+                                            chat.lastMessage?.createdAt?.drop(11)?.take(5) ?: "",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = TextSecondary,
+                                        )
+                                    }
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        val preview = chat.lastMessage?.let { m ->
+                                            when {
+                                                m.body.isNotBlank() -> m.body
+                                                m.attachmentType != "NONE" -> "[${m.attachmentType}]"
+                                                else -> "Сообщение"
+                                            }
+                                        } ?: "Начните переписку"
+                                        Text(preview, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1, modifier = Modifier.weight(1f))
+                                        if (chat.unreadCount > 0) {
+                                            Box(
+                                                Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(GoldPrimary).padding(horizontal = 7.dp, vertical = 2.dp),
+                                            ) {
+                                                Text("${chat.unreadCount}", color = BgObsidian, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                                            }
                                         }
-                                    } ?: "Начните переписку"
-                                    Text(preview, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
-                                    if (chat.unreadCount > 0) {
-                                        Text("${chat.unreadCount}", color = GoldPrimary, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
+                            HorizontalDivider(color = BgElevated, thickness = 0.6.dp)
                         }
                     }
                 }
