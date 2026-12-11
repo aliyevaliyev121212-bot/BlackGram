@@ -2,11 +2,15 @@
 
 BlackGram is an independent Android messaging-client project.
 
-## Repository layout
+## Repositories
 
-- `BlackGram-source` is the Android client source repository, currently based on the upstream Telegram for Android codebase.
-- `BlackGram-Numbers-Bot` is a separate Telegram bot project for BlackGram-specific account identifiers and login-code delivery.
+- [Android client source](https://github.com/aliyevaliyev121212-bot/BlackGram-source) — Android application source, currently based on upstream Telegram for Android.
+- [Numbers bot](https://github.com/aliyevaliyev121212-bot/BlackGram-Numbers-Bot) — separate Telegram bot for BlackGram-specific account identifiers and login-code delivery.
 - This repository is the project hub. The ZIP archive currently stored here is being preserved until its contents are inspected and compared with the source repositories.
+
+## Build automation
+
+A draft [Android debug-build workflow PR](https://github.com/aliyevaliyev121212-bot/BlackGram-source/pull/1) has been opened in the Android source repository. It is not yet merged or verified. After it is merged, run it from the Actions tab to build and download a debug APK artifact.
 
 ## Important status
 
