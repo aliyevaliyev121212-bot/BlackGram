@@ -112,10 +112,11 @@ object ApiClient {
         wsJob?.cancel()
         wsJob = scope.launch(Dispatchers.IO) {
             val wsUrl = baseUrl.replaceFirst("https://", "wss://").replaceFirst("http://", "ws://") +
-                "/ws/chat?token=${enc(currentToken)}"
+                "/ws/chat"
             while (isActive && token == currentToken) {
                 runCatching {
                     http.webSocket(wsUrl) {
+                        header(HttpHeaders.Authorization, "Bearer $currentToken")
                         for (frame in incoming) {
                             if (frame is Frame.Text) {
                                 runCatching { jsonCfg.decodeFromString<WsEvent>(frame.readText()) }

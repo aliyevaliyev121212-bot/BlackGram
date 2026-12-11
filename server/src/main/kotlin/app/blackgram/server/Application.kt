@@ -64,7 +64,7 @@ fun Application.module(cfg: AppConfig) {
     install(WebSockets) {
         pingPeriod = Duration.ofSeconds(20)
         timeout = Duration.ofSeconds(30)
-        maxFrameSize = Long.MAX_VALUE
+        maxFrameSize = 64L * 1024
         masking = false
     }
     install(ContentNegotiation) {
