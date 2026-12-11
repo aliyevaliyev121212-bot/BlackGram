@@ -46,7 +46,7 @@ import kotlinx.coroutines.launch
 /**
  * Экран 2 (Регистрация) и Экран 3 (Авторизация):
  * - Классический вход / регистрация с бесплатным виртуальным номером (+1, +52, +222)
- * - Собственная авторизация BLACKGRAM AUTH BOT (виртуальный номер + одноразовый код BLACKGRAM)
+ * - Собственная авторизация боте BlackGram (виртуальный номер + одноразовый код BLACKGRAM)
  * - Начисление приветственного бонуса 1000 STARS при первой регистрации.
  */
 @Composable
@@ -59,7 +59,7 @@ fun AuthScreen(vm: SessionViewModel) {
     var displayName by rememberSaveable { mutableStateOf("") }
     var region by rememberSaveable { mutableStateOf<String?>("+1") }
 
-    // AUTH BOT одноразовый код
+    // боте BlackGram одноразовый код
     var virtualNumber by rememberSaveable { mutableStateOf("") }
     var otpCode by rememberSaveable { mutableStateOf("") }
     var codeRequested by rememberSaveable { mutableStateOf(false) }
@@ -152,7 +152,7 @@ fun AuthScreen(vm: SessionViewModel) {
         } else {
             SectionCard {
                 Text(
-                    if (modeTab == 1) "1. Получите виртуальный номер в BLACKGRAM AUTH BOT\n2. Введите его ниже и запросите код\n3. Введите код из AUTH BOT — аккаунт создастся с бонусом 1000 STARS"
+                    if (modeTab == 1) "1. Получите виртуальный номер в боте BlackGram\n2. Введите его ниже и запросите код\n3. Введите код из боте BlackGram — аккаунт создастся с бонусом 1000 STARS"
                     else "Введите номер BlackGram. Как в Telegram: номер → код подтверждения → данные профиля.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
