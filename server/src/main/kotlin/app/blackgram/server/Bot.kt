@@ -53,6 +53,7 @@ class BotService(
     private val api: TelegramApi,
     private val releases: ReleaseService,
     private val log: Logger,
+    private val authBot: AuthBotService? = null,
 ) {
     private val downloadLimiter = RateLimiter(maxHits = 5, windowMs = 60_000)
     private val hex64 = Regex("^[0-9a-fA-F]{64}$")
@@ -98,7 +99,15 @@ class BotService(
     }
 
     private suspend fun handle(update: JsonObject) {
-        update["callback_query"]?.jsonObject?.let { handleCallback(it); return }
+        update["callback_query"]?.jsonObject?.let { callback ->
+            val data = callback["data"]?.jsonPrimitive?.content.orEmpty()
+            if (data.startsWith("auth:")) {
+                authBot?.handleUpdate(update)
+            } else {
+                handleCallback(callback)
+            }
+            return
+        }
         val msg = update["message"]?.jsonObject ?: return
         val chat = msg["chat"]!!.jsonObject
         if (chat["type"]?.jsonPrimitive?.content != "private") return // работаем только в личных чатах
@@ -107,6 +116,11 @@ class BotService(
         val parts = text.split(Regex("\\s+"), limit = 2)
         val cmd = parts[0].substringBefore('@').lowercase()
         val arg = parts.getOrNull(1)?.trim().orEmpty()
+
+        if (authBot != null && cmd in setOf("/start", "/number", "/code", "/status")) {
+            authBot.handleUpdate(update)
+            return
+        }
 
         when (cmd) {
             "/start" -> {
