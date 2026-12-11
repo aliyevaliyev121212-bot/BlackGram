@@ -255,7 +255,7 @@ fun ChatDetailScreen(
                     messages = uniqueOlder + messages
                     hasOlderMessages = older.size >= 100
                     if (uniqueOlder.isNotEmpty()) {
-                        listState.scrollToItem(listState.firstVisibleItemIndex + uniqueOlder.size, listState.firstVisibleItemScrollOffset)
+                        listState.requestScrollToItem(listState.firstVisibleItemIndex + uniqueOlder.size, listState.firstVisibleItemScrollOffset)
                     }
                 },
                 onFailure = { error = it.userMessage() },
