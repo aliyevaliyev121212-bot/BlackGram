@@ -99,7 +99,7 @@ fun Route.authRoutes(
 
             val (tgId, plainCode) = dbQuery {
                 val binding = AuthBotNumbers.selectAll().where { AuthBotNumbers.virtualNumber eq phone }.singleOrNull()
-                    ?: notFound("Номер не привязан к BLACKGRAM AUTH BOT. Сначала получите номер в @${cfg.authBotUsername}")
+                    ?: notFound("Номер не привязан к BLACKGRAM AUTH BOT. Сначала получите номер в @${cfg.botUsername}")
                 val tgUserId = binding[AuthBotNumbers.telegramUserId]
                 if (!otpLimiter.allow("otp-tg:$tgUserId")) {
                     throw ApiException(HttpStatusCode.TooManyRequests, "Лимит отправки кодов исчерпан, подождите минуту")
@@ -140,7 +140,7 @@ fun Route.authRoutes(
                         "Одноразовый код: <code>$plainCode</code>\n" +
                         "Действует 5 минут. Никому не передавайте этот код.",
             )
-            call.respond(OkBody(message = "Одноразовый код отправлен в @${cfg.authBotUsername}"))
+            call.respond(OkBody(message = "Одноразовый код отправлен в @${cfg.botUsername}"))
         }
 
         /** Подтверждение одноразового кода BLACKGRAM: завершение регистрации (с бонусом 1000 STARS) или входа. */
