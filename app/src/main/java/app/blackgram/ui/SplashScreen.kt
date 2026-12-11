@@ -1,0 +1,42 @@
+package app.blackgram.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Hexagon
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.blackgram.ui.theme.BgObsidian
+import app.blackgram.ui.theme.GoldPrimary
+import app.blackgram.ui.theme.TextSecondary
+
+/** Экран 1: Splash Screen BLACKGRAM. */
+@Composable
+fun SplashScreen() {
+    Box(
+        modifier = Modifier.fillMaxSize().background(BgObsidian),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Filled.Hexagon, contentDescription = "BLACKGRAM", tint = GoldPrimary, modifier = Modifier.size(72.dp))
+            Text("BLACKGRAM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
+            Text("Мессенджер и цифровая экосистема", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            Spacer(Modifier.height(16.dp))
+            CircularProgressIndicator(color = GoldPrimary, strokeWidth = 2.5.dp, modifier = Modifier.size(28.dp))
+        }
+    }
+}

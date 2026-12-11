@@ -1,0 +1,219 @@
+package app.blackgram.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import app.blackgram.BuildConfig
+import app.blackgram.net.ApiClient
+import app.blackgram.net.NotificationDto
+import app.blackgram.net.ReleaseMetaDto
+import app.blackgram.net.SessionDto
+import app.blackgram.net.userMessage
+import app.blackgram.session.SessionViewModel
+import app.blackgram.ui.theme.GoldPrimary
+import app.blackgram.ui.theme.TextSecondary
+import kotlinx.coroutines.launch
+
+/** Экран 17: Уведомления BLACKGRAM. */
+@Composable
+fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var list by remember { mutableStateOf<List<NotificationDto>>(emptyList()) }
+    var status by remember { mutableStateOf<String?>(null) }
+
+    suspend fun load() {
+        ApiClient.notifications().onSuccess { list = it }
+        vm.refreshNotificationsCount()
+    }
+
+    LaunchedEffect(Unit) { load() }
+
+    Scaffold(
+        topBar = {
+            BlackgramTopBar(
+                title = "Уведомления",
+                onBack = onBack,
+                trailing = {
+                    if (list.any { !it.isRead }) {
+                        Button(onClick = {
+                            scope.launch {
+                                ApiClient.markNotificationsRead().onSuccess { status = it; load() }
+                            }
+                        }) { Text("Прочитать") }
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            StatusBanner(status, isError = false)
+            if (list.isEmpty()) {
+                SectionCard { Text("Уведомлений пока нет", color = TextSecondary) }
+            } else {
+                list.forEach { n ->
+                    SectionCard {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(n.title, fontWeight = FontWeight.SemiBold, color = if (!n.isRead) GoldPrimary else MaterialTheme.colorScheme.onSurface)
+                            if (!n.isRead) Text("Новое", color = GoldPrimary, style = MaterialTheme.typography.labelSmall)
+                        }
+                        Text(n.body, style = MaterialTheme.typography.bodyMedium)
+                        Text(n.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Экран 18: Настройки приложения и управление активными сессиями. */
+@Composable
+fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var sessions by remember { mutableStateOf<List<SessionDto>>(emptyList()) }
+    var serverHealth by remember { mutableStateOf("Проверка…") }
+
+    LaunchedEffect(Unit) {
+        ApiClient.sessions().onSuccess { sessions = it }
+        serverHealth = ApiClient.health().fold(
+            onSuccess = { "Подключено · v${it.version}" },
+            onFailure = { it.userMessage() },
+        )
+    }
+
+    Scaffold(topBar = { BlackgramTopBar("Настройки", onBack = onBack) }) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SectionCard {
+                Text("Интерфейс и уведомления", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Push-уведомления о событиях")
+                    Switch(checked = vm.pushAlertsEnabled, onCheckedChange = { vm.pushAlertsEnabled = it })
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Компактный режим чатов")
+                    Switch(checked = vm.compactChatMode, onCheckedChange = { vm.compactChatMode = it })
+                }
+            }
+
+            SectionCard {
+                Text("Сервер и связь", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("URL: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Статус: $serverHealth", color = GoldPrimary)
+                OutlinedButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        scope.launch {
+                            serverHealth = ApiClient.health().fold(
+                                onSuccess = { "Подключено · v${it.version}" },
+                                onFailure = { it.userMessage() },
+                            )
+                        }
+                    },
+                ) { Text("Проверить соединение") }
+            }
+
+            SectionCard {
+                Text("Безопасные сессии (${sessions.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                sessions.forEach { s ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column {
+                            Text(s.deviceInfo + if (s.current) " (текущая)" else "", fontWeight = FontWeight.Medium)
+                            Text("Создана ${s.createdAt.take(10)} · до ${s.expiresAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        }
+                    }
+                    HorizontalDivider()
+                }
+                Button(onClick = { vm.logoutAll() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Завершить все сессии")
+                }
+            }
+        }
+    }
+}
+
+/** Экран 19: Информация о приложении BLACKGRAM и проверка обновлений APK. */
+@Composable
+fun AboutScreen(onBack: () -> Unit) {
+    var releases by remember { mutableStateOf<List<ReleaseMetaDto>>(emptyList()) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        ApiClient.releases().fold(
+            onSuccess = { releases = it },
+            onFailure = { error = it.userMessage() },
+        )
+    }
+
+    Scaffold(topBar = { BlackgramTopBar("О приложении", onBack = onBack) }) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SectionCard {
+                Text("BLACKGRAM", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                Text("Версия приложения: ${BuildConfig.VERSION_NAME} (код ${BuildConfig.VERSION_CODE})")
+                Text("Сервер: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text(
+                    "Самостоятельный мессенджер и цифровая экосистема: собственные аккаунты, виртуальные номера, BLACKGRAM STARS, Premium, подарки, коллекции, Marketplace и боты.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondary,
+                )
+            }
+
+            SectionCard {
+                Text("Официальные APK-релизы (BLACKGRAM APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                StatusBanner(error, isError = true)
+                if (releases.isEmpty() && error == null) {
+                    Text("История релизов пуста", color = TextSecondary)
+                } else {
+                    releases.forEach { r ->
+                        Text("v${r.versionName} (сборка ${r.versionCode}) · ${formatBytes(r.sizeBytes)}", fontWeight = FontWeight.SemiBold, color = GoldPrimary)
+                        Text("SHA-256: ${r.sha256}", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        if (r.notes.isNotBlank()) Text(r.notes, style = MaterialTheme.typography.bodySmall)
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+    }
+}

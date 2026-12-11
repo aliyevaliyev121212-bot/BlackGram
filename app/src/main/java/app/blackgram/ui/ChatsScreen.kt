@@ -1,0 +1,504 @@
+package app.blackgram.ui
+
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.PersonSearch
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import app.blackgram.net.ApiClient
+import app.blackgram.net.ChatDto
+import app.blackgram.net.GiftItemDto
+import app.blackgram.net.MessageDto
+import app.blackgram.net.PublicUserDto
+import app.blackgram.net.SendMessageRequest
+import app.blackgram.net.UserDto
+import app.blackgram.net.userMessage
+import app.blackgram.ui.theme.BgElevated
+import app.blackgram.ui.theme.BgObsidian
+import app.blackgram.ui.theme.BgSurface
+import app.blackgram.ui.theme.GoldMuted
+import app.blackgram.ui.theme.GoldPrimary
+import app.blackgram.ui.theme.TextSecondary
+import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+/** Экран 6: Список чатов BLACKGRAM с WebSocket-обновлением в реальном времени. */
+@Composable
+fun ChatsScreen(
+    onOpenChat: (Long, String) -> Unit,
+    onOpenSearch: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var chats by remember { mutableStateOf<List<ChatDto>>(emptyList()) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    suspend fun load() {
+        ApiClient.chats().fold(
+            onSuccess = { chats = it; error = null },
+            onFailure = { error = it.userMessage() },
+        )
+    }
+
+    LaunchedEffect(Unit) { load() }
+    LaunchedEffect(Unit) {
+        ApiClient.wsEvents.collect { ev ->
+            if (ev.type == "message" || ev.type == "status") load()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            BlackgramTopBar(
+                title = "Чаты",
+                trailing = {
+                    IconButton(onClick = onOpenSearch) {
+                        Icon(Icons.Filled.PersonSearch, contentDescription = "Найти пользователя")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
+            StatusBanner(error, isError = true)
+            if (chats.isEmpty() && error == null) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("У вас пока нет диалогов", style = MaterialTheme.typography.titleMedium)
+                        Text("Найдите пользователя по @username или виртуальному номеру", color = TextSecondary)
+                        Button(onClick = onOpenSearch) { Text("Найти собеседника") }
+                    }
+                }
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(chats, key = { it.id }) { chat ->
+                        val title = chat.partner.displayName.ifBlank { chat.partner.username }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(BgSurface)
+                                .clickable { onOpenChat(chat.id, title) }
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null)
+                            Column(Modifier.weight(1f)) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(title, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        chat.lastMessage?.createdAt?.drop(11)?.take(5) ?: "",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TextSecondary,
+                                    )
+                                }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    val preview = chat.lastMessage?.let { m ->
+                                        when {
+                                            m.body.isNotBlank() -> m.body
+                                            m.attachmentType != "NONE" -> "[${m.attachmentType}]"
+                                            else -> "Сообщение"
+                                        }
+                                    } ?: "Начните переписку"
+                                    Text(preview, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
+                                    if (chat.unreadCount > 0) {
+                                        Text("${chat.unreadCount}", color = GoldPrimary, fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Экран 7: Переписка (текст, фото, видео, документы, подарки, статусы SENT/DELIVERED/READ). */
+@Composable
+fun ChatDetailScreen(
+    chatId: Long,
+    title: String,
+    currentUser: UserDto,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+
+    var messages by remember { mutableStateOf<List<MessageDto>>(emptyList()) }
+    var text by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var uploading by remember { mutableStateOf(false) }
+    var showGiftDialog by remember { mutableStateOf(false) }
+    var myInventory by remember { mutableStateOf<List<GiftItemDto>>(emptyList()) }
+
+    suspend fun loadMessages() {
+        ApiClient.chatMessages(chatId).fold(
+            onSuccess = {
+                messages = it
+                ApiClient.markChatRead(chatId)
+            },
+            onFailure = { error = it.userMessage() },
+        )
+    }
+
+    LaunchedEffect(chatId) {
+        loadMessages()
+    }
+
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+    }
+
+    LaunchedEffect(chatId) {
+        ApiClient.wsEvents.collect { ev ->
+            if (ev.chatId != chatId) return@collect
+            when (ev.type) {
+                "message" -> {
+                    val m = ev.message ?: return@collect
+                    if (messages.none { it.id == m.id }) {
+                        messages = messages + m
+                        if (m.senderId != currentUser.id) {
+                            scope.launch { ApiClient.markChatRead(chatId) }
+                        }
+                    }
+                }
+                "status" -> {
+                    val ids = ev.messageIds?.toSet() ?: emptySet()
+                    val st = ev.status ?: return@collect
+                    messages = messages.map { if (it.id in ids) it.copy(status = st) else it }
+                }
+            }
+        }
+    }
+
+    val mediaLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            uploading = true; error = null
+            scope.launch {
+                runCatching { readPickedFile(context, uri) }
+                    .mapCatching { f -> ApiClient.uploadChatMedia(chatId, f.name, f.mime, f.bytes).getOrThrow() to f.name }
+                    .mapCatching { (up, origName) ->
+                        ApiClient.sendMessage(
+                            chatId,
+                            SendMessageRequest(
+                                body = text.trim(),
+                                clientMsgId = UUID.randomUUID().toString(),
+                                attachmentFile = up.name,
+                                attachmentType = up.attachmentType,
+                                attachmentName = origName,
+                                attachmentSize = up.size,
+                            ),
+                        ).getOrThrow()
+                    }
+                    .fold(
+                        onSuccess = { msg ->
+                            text = ""
+                            if (messages.none { it.id == msg.id }) messages = messages + msg
+                        },
+                        onFailure = { error = it.userMessage() },
+                    )
+                uploading = false
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            BlackgramTopBar(
+                title = title,
+                onBack = onBack,
+                trailing = {
+                    IconButton(onClick = {
+                        scope.launch {
+                            ApiClient.inventory().onSuccess { myInventory = it }
+                            showGiftDialog = true
+                        }
+                    }) {
+                        Icon(Icons.Filled.CardGiftcard, contentDescription = "Отправить подарок", tint = GoldPrimary)
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+            StatusBanner(error, isError = true)
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(messages, key = { it.id }) { m ->
+                    val isMine = m.senderId == currentUser.id
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .widthIn(max = 290.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (isMine) GoldMuted.copy(alpha = 0.28f) else BgElevated)
+                                .padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            if (m.attachmentType == "PHOTO" && !m.attachmentUrl.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = m.attachmentUrl,
+                                    contentDescription = m.attachmentName ?: "Фото",
+                                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
+                                    contentScale = ContentScale.FillWidth,
+                                )
+                            } else if (m.attachmentType != "NONE" && !m.attachmentUrl.isNullOrBlank()) {
+                                Text(
+                                    text = "${m.attachmentType}: ${m.attachmentName ?: "файл"} (${formatBytes(m.attachmentSize ?: 0)})",
+                                    color = GoldPrimary,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.clickable {
+                                        runCatching {
+                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("${m.attachmentUrl}?download=1"))
+                                            context.startActivity(intent)
+                                        }
+                                    },
+                                )
+                            }
+                            if (m.giftItemId != null) {
+                                Text("🎁 Подарок #${m.giftItemId}", color = GoldPrimary, fontWeight = FontWeight.SemiBold)
+                            }
+                            if (m.body.isNotBlank()) {
+                                Text(m.body, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Row(
+                                Modifier.align(Alignment.End),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    m.createdAt.drop(11).take(5),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TextSecondary,
+                                )
+                                if (isMine) {
+                                    val icon = if (m.status == "SENT") Icons.Filled.Done else Icons.Filled.DoneAll
+                                    val tint = if (m.status == "READ") GoldPrimary else TextSecondary
+                                    Icon(icon, contentDescription = m.status, tint = tint, modifier = Modifier.size(14.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider()
+            Row(
+                Modifier.fillMaxWidth().background(BgObsidian).padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                IconButton(enabled = !uploading, onClick = { mediaLauncher.launch("*/*") }) {
+                    Icon(Icons.Filled.AttachFile, contentDescription = "Вложение")
+                }
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text(if (uploading) "Загрузка файла…" else "Сообщение…") },
+                    maxLines = 4,
+                )
+                IconButton(
+                    enabled = !uploading && text.isNotBlank(),
+                    onClick = {
+                        val payload = text.trim()
+                        text = ""
+                        scope.launch {
+                            ApiClient.sendMessage(
+                                chatId,
+                                SendMessageRequest(body = payload, clientMsgId = UUID.randomUUID().toString()),
+                            ).fold(
+                                onSuccess = { msg -> if (messages.none { it.id == msg.id }) messages = messages + msg },
+                                onFailure = { error = it.userMessage() },
+                            )
+                        }
+                    },
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Отправить", tint = GoldPrimary)
+                }
+            }
+        }
+    }
+
+    if (showGiftDialog) {
+        AlertDialog(
+            onDismissRequest = { showGiftDialog = false },
+            title = { Text("Отправить подарок из инвентаря") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (myInventory.isEmpty()) {
+                        Text("В инвентаре пока нет предметов.")
+                    } else {
+                        myInventory.take(10).forEach { item ->
+                            OutlinedButton(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    showGiftDialog = false
+                                    scope.launch {
+                                        ApiClient.sendMessage(
+                                            chatId,
+                                            SendMessageRequest(
+                                                body = "Отправлен подарок ${item.model.name} #${item.serial}",
+                                                attachmentType = "GIFT",
+                                                giftItemId = item.id,
+                                                clientMsgId = UUID.randomUUID().toString(),
+                                            ),
+                                        ).onSuccess { msg ->
+                                            if (messages.none { it.id == msg.id }) messages = messages + msg
+                                        }.onFailure { error = it.userMessage() }
+                                    }
+                                },
+                            ) {
+                                Text("${item.model.name} #${item.serial} (${item.model.rarity})")
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showGiftDialog = false }) { Text("Закрыть") } },
+        )
+    }
+}
+
+/** Экран 8: Поиск пользователей BLACKGRAM и просмотр публичного профиля. */
+@Composable
+fun UserSearchScreen(
+    onBack: () -> Unit,
+    onOpenChat: (Long, String) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    var query by remember { mutableStateOf("") }
+    var users by remember { mutableStateOf<List<PublicUserDto>>(emptyList()) }
+    var selectedUser by remember { mutableStateOf<PublicUserDto?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun runSearch() {
+        scope.launch {
+            ApiClient.searchUsers(query.trim()).fold(
+                onSuccess = { users = it; error = null },
+                onFailure = { error = it.userMessage() },
+            )
+        }
+    }
+
+    LaunchedEffect(Unit) { runSearch() }
+
+    Scaffold(topBar = { BlackgramTopBar("Поиск пользователей", onBack = onBack) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    label = { Text("Username, имя или номер +…") },
+                )
+                Button(onClick = { runSearch() }) { Text("Найти") }
+            }
+            StatusBanner(error, isError = true)
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(users, key = { it.id }) { u ->
+                    SectionCard {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            UserAvatar(u.displayName.ifBlank { u.username }, u.avatarUrl, u.premiumUntil != null)
+                            Column(Modifier.weight(1f)) {
+                                Text(u.displayName.ifBlank { u.username }, fontWeight = FontWeight.SemiBold)
+                                Text("@${u.username}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                if (u.numbers.isNotEmpty()) {
+                                    Text(u.numbers.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = GoldPrimary)
+                                }
+                            }
+                            OutlinedButton(onClick = { selectedUser = u }) { Text("Профиль") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    selectedUser?.let { u ->
+        AlertDialog(
+            onDismissRequest = { selectedUser = null },
+            title = { Text(u.displayName.ifBlank { u.username }) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("@${u.username}", color = GoldPrimary)
+                    if (u.bio.isNotBlank()) Text(u.bio)
+                    if (u.numbers.isNotEmpty()) Text("Номера: ${u.numbers.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                    Text("Подарков: ${u.giftsCount} · В системе с ${u.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val target = u.username
+                    selectedUser = null
+                    scope.launch {
+                        ApiClient.openChat(target).fold(
+                            onSuccess = { c -> onOpenChat(c.id, c.partner.displayName.ifBlank { c.partner.username }) },
+                            onFailure = { error = it.userMessage() },
+                        )
+                    }
+                }) { Text("Написать сообщение") }
+            },
+            dismissButton = { TextButton(onClick = { selectedUser = null }) { Text("Закрыть") } },
+        )
+    }
+}

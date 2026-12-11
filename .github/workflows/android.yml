@@ -1,0 +1,172 @@
+name: Android APK (Cloud Build)
+
+on:
+  push:
+    branches: [main, master]
+    paths: ["app/**", "gradle/**", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml"]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Тип сборки: auto (release при наличии ключа, иначе debug), debug (для быстрой установки) или release"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - debug
+          - release
+      server_url:
+        description: "URL сервера BLACKGRAM (например https://api.example.com). Если пусто — берётся vars.SERVER_URL"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Resolve build configuration
+        id: cfg
+        env:
+          INPUT_URL: ${{ inputs.server_url }}
+          VAR_URL: ${{ vars.SERVER_URL }}
+        run: |
+          URL="${INPUT_URL:-$VAR_URL}"
+          URL="${URL%/}"
+          if [ -z "$URL" ]; then
+            URL="https://api.example.com"
+          fi
+          VERSION_NAME="0.1.${VERSION_CODE}"
+          echo "EFFECTIVE_SERVER_URL=$URL" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "server_url=$URL" >> "$GITHUB_OUTPUT"
+
+      # Ключ подписи хранится в секретах GitHub (ANDROID_KEYSTORE_BASE64 и др.).
+      # Если ключ не задан, в режиме auto собирается debug APK, который сразу устанавливается на телефон.
+      - name: Prepare signing and build mode
+        id: key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          REQ_MODE: ${{ inputs.build_type || 'auto' }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            SIGNED="true"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            SIGNED="false"
+          fi
+
+          if [ "$REQ_MODE" = "release" ]; then
+            if [ "$SIGNED" != "true" ]; then
+              echo "::error::Выбрана release-сборка, но секрет ANDROID_KEYSTORE_BASE64 не задан. Добавьте секреты подписи или выберите build_type=debug / auto."
+              exit 1
+            fi
+            MODE="release"
+          elif [ "$REQ_MODE" = "debug" ] || [ "$SIGNED" != "true" ]; then
+            MODE="debug"
+            if [ "$SIGNED" != "true" ]; then
+              echo "::warning::Секрет ANDROID_KEYSTORE_BASE64 не задан: собирается debug APK (устанавливается на телефон напрямую, без публикации в Telegram)."
+            fi
+          else
+            MODE="release"
+          fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+
+      - name: Build Android APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.key.outputs.mode }}" = "release" ]; then
+            gradle :app:assembleRelease -PserverUrl="$EFFECTIVE_SERVER_URL" -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
+            RAW_APK="app/build/outputs/apk/release/app-release.apk"
+            OUT_APK="blackgram-${VERSION_NAME}-release.apk"
+          else
+            gradle :app:assembleDebug -PserverUrl="$EFFECTIVE_SERVER_URL" -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
+            RAW_APK="app/build/outputs/apk/debug/app-debug.apk"
+            OUT_APK="blackgram-${VERSION_NAME}-debug.apk"
+          fi
+
+          [ -f "$RAW_APK" ] || { echo "::error::APK файл не найден: $RAW_APK"; exit 1; }
+          mkdir -p dist-apk
+          cp "$RAW_APK" "dist-apk/$OUT_APK"
+          SHA=$(sha256sum "dist-apk/$OUT_APK" | awk '{print $1}')
+          SIZE=$(stat -c%s "dist-apk/$OUT_APK")
+
+          echo "APK=$RAW_APK" >> "$GITHUB_ENV"
+          echo "OUT_APK=dist-apk/$OUT_APK" >> "$GITHUB_ENV"
+          echo "APK_SHA256=$SHA" >> "$GITHUB_ENV"
+          echo "APK_SIZE=$SIZE" >> "$GITHUB_ENV"
+
+      - name: Verify release APK signature
+        if: steps.key.outputs.mode == 'release'
+        run: |
+          AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$AS" verify --verbose "$APK"
+          CERT=$("$AS" verify --print-certs "$APK" | grep -m1 'certificate SHA-256 digest' | sed 's/.*: //' | tr -d ' :' | tr 'A-F' 'a-f')
+          [ ${#CERT} -eq 64 ] || { echo "Не удалось получить отпечаток подписи"; exit 1; }
+          echo "CERT_SHA256=$CERT" >> "$GITHUB_ENV"
+
+      - name: Upload release to Blackgram server (optional)
+        if: steps.key.outputs.mode == 'release'
+        env:
+          TOKEN: ${{ secrets.CI_UPLOAD_TOKEN }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$TOKEN" ] || [ "$EFFECTIVE_SERVER_URL" = "https://api.example.com" ]; then
+            echo "::notice::Публикация на сервер BLACKGRAM пропущена: задайте vars.SERVER_URL и secrets.CI_UPLOAD_TOKEN для автопубликации в APK BOT."
+            exit 0
+          fi
+          curl -sS --fail-with-body --retry 3 --max-time 900 \
+            -H "X-CI-Token: $TOKEN" \
+            -F "apk=@$APK" \
+            -F "versionName=$VERSION_NAME" \
+            -F "versionCode=$VERSION_CODE" \
+            -F "certSha256=$CERT_SHA256" \
+            --form-string "notes=${NOTES:0:400}" \
+            "$EFFECTIVE_SERVER_URL/api/ci/releases"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackgram-apk
+          path: ${{ env.OUT_APK }}
+          retention-days: 14
+
+      - name: Write build summary
+        run: |
+          {
+            echo "## BLACKGRAM Android APK"
+            echo ""
+            echo "- **Режим сборки:** \`${{ steps.key.outputs.mode }}\`"
+            echo "- **Версия:** \`$VERSION_NAME\` (code \`$VERSION_CODE\`)"
+            echo "- **Сервер API (`SERVER_URL`):** \`$EFFECTIVE_SERVER_URL\`"
+            echo "- **Файл:** \`$(basename "$OUT_APK")\` ($APK_SIZE байт)"
+            echo "- **SHA-256:** \`$APK_SHA256\`"
+            echo ""
+            echo "### Как установить на Android"
+            echo "1. Скачайте архив артефакта **blackgram-apk** внизу этой страницы."
+            echo "2. Распакуйте ZIP — внутри находится файл \`.apk\`."
+            echo "3. Перенесите \`.apk\` на телефон и откройте его для установки (разрешив установку из этого источника)."
+          } >> "$GITHUB_STEP_SUMMARY"
