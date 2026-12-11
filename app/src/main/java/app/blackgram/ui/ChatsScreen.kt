@@ -81,6 +81,7 @@ fun ChatsScreen(
     onOpenChat: (Long, String) -> Unit,
     onOpenSearch: () -> Unit,
     onOpenMenu: () -> Unit,
+    compactMode: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     var chats by remember { mutableStateOf<List<ChatDto>>(emptyList()) }
@@ -156,11 +157,11 @@ fun ChatsScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .clickable { onOpenChat(chat.id, title) }
-                                    .padding(horizontal = 6.dp, vertical = 11.dp),
+                                    .padding(horizontal = 6.dp, vertical = if (compactMode) 7.dp else 11.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(13.dp),
                             ) {
-                                UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null, size = 54.dp)
+                                UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null, size = if (compactMode) 44.dp else 54.dp)
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1)
