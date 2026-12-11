@@ -66,7 +66,7 @@ jobs:
           URL="${INPUT_URL:-$VAR_URL}"
           URL="${URL%/}"
           if [ -z "$URL" ]; then
-            URL="https://api.example.com"
+            URL="https://blackgram-api-kwxf.onrender.com"
           fi
           VERSION_NAME="0.1.${VERSION_CODE}"
           echo "EFFECTIVE_SERVER_URL=$URL" >> "$GITHUB_ENV"
@@ -149,7 +149,7 @@ jobs:
           TOKEN: ${{ secrets.CI_UPLOAD_TOKEN }}
           NOTES: ${{ github.event.head_commit.message }}
         run: |
-          if [ -z "$TOKEN" ] || [ "$EFFECTIVE_SERVER_URL" = "https://api.example.com" ]; then
+          if [ -z "$TOKEN" ]; then
             echo "::notice::Публикация на сервер BLACKGRAM пропущена: задайте vars.SERVER_URL и secrets.CI_UPLOAD_TOKEN для автопубликации в APK BOT."
             exit 0
           fi
