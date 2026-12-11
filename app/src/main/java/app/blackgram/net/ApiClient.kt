@@ -260,8 +260,10 @@ object ApiClient {
     suspend fun openChat(target: String): Result<ChatDto> =
         runCatching { postJson("/api/chats", CreateChatRequest(target)) }
 
-    suspend fun chatMessages(chatId: Long): Result<List<MessageDto>> =
-        runCatching { getJson("/api/chats/$chatId/messages?limit=100") }
+    suspend fun chatMessages(chatId: Long, beforeId: Long? = null): Result<List<MessageDto>> {
+        val cursor = beforeId?.let { "&beforeId=$it" }.orEmpty()
+        return runCatching { getJson("/api/chats/$chatId/messages?limit=100$cursor") }
+    }
 
     suspend fun sendMessage(chatId: Long, req: SendMessageRequest): Result<MessageDto> =
         runCatching { postJson("/api/chats/$chatId/messages", req) }
