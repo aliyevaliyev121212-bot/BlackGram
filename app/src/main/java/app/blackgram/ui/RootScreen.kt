@@ -96,7 +96,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
     val menuItems = buildList {
         add("Чаты" to AppRoute.Chats)
         add("Контакты и поиск" to AppRoute.UserSearch)
-        add("Звонки" to AppRoute.Home)
+        add("Главная" to AppRoute.Home)
         add("Мой профиль" to AppRoute.Profile)
         add("Уведомления" to AppRoute.Notifications)
         add("Настройки" to AppRoute.Settings)
