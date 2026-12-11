@@ -12,7 +12,8 @@ import io.ktor.server.request.receiveMultipart
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondFile
-import io.ktor.utils.io.jvm.javaio.copyTo
+import io.ktor.utils.io.core.Input
+import io.ktor.utils.io.core.readAvailable
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -63,13 +64,23 @@ class FileStorage(private val dir: File, private val maxBytes: Long) {
         if (Validation.fileName(name)) File(dir, name).takeIf { it.isFile } else null
 
     /** Сохраняет поток во временный файл с контролем размера, затем переименовывает по реальному типу. */
-    suspend fun save(channel: io.ktor.utils.io.ByteReadChannel, allowDocuments: Boolean = false): Triple<String, SniffedType, Long> {
+    fun save(input: Input, allowDocuments: Boolean = false): Triple<String, SniffedType, Long> {
         val tmp = File.createTempFile("upload-", ".part", dir)
         try {
-            val total = tmp.outputStream().use { out ->
-                channel.copyTo(out, maxBytes + 1)
+            var total = 0L
+            tmp.outputStream().use { out ->
+                input.use { source ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (!source.endOfInput) {
+                        val count = source.readAvailable(buffer, 0, buffer.size)
+                        if (count < 0) break
+                        if (count == 0) continue
+                        total += count
+                        if (total > maxBytes) throw ApiException(HttpStatusCode.PayloadTooLarge, "Файл больше ${maxBytes / 1024 / 1024} МБ")
+                        out.write(buffer, 0, count)
+                    }
+                }
             }
-            if (total > maxBytes) throw ApiException(HttpStatusCode.PayloadTooLarge, "Файл больше ${maxBytes / 1024 / 1024} МБ")
             if (total == 0L) badRequest("Пустой файл")
             val head = tmp.inputStream().use { it.readNBytes(512) }
             val type = sniffType(head, allowDocuments)

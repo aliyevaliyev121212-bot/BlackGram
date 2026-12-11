@@ -13,7 +13,7 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import java.io.File
 import java.security.MessageDigest
-import io.ktor.utils.io.jvm.javaio.copyTo
+import io.ktor.utils.io.core.readAvailable
 
 private class ApkUpload(val tmp: File, val fields: Map<String, String>)
 
@@ -31,11 +31,21 @@ private suspend fun ApplicationCall.receiveApkUpload(cfg: AppConfig): ApkUpload 
                     is PartData.FileItem -> if (part.name == "apk" && tmp == null) {
                         val target = File.createTempFile("apk-", ".part", cfg.releasesDir)
                         tmp = target
-                        val total = target.outputStream().use { out ->
-                            part.provider().copyTo(out, cfg.maxApkBytes + 1)
-                        }
-                        if (total > cfg.maxApkBytes) {
-                            throw ApiException(HttpStatusCode.PayloadTooLarge, "APK больше ${cfg.maxApkBytes / 1024 / 1024} МБ")
+                        var total = 0L
+                        target.outputStream().use { out ->
+                            part.provider().use { source ->
+                                val buffer = ByteArray(64 * 1024)
+                                while (!source.endOfInput) {
+                                    val count = source.readAvailable(buffer, 0, buffer.size)
+                                    if (count < 0) break
+                                    if (count == 0) continue
+                                    total += count
+                                    if (total > cfg.maxApkBytes) {
+                                        throw ApiException(HttpStatusCode.PayloadTooLarge, "APK больше ${cfg.maxApkBytes / 1024 / 1024} МБ")
+                                    }
+                                    out.write(buffer, 0, count)
+                                }
+                            }
                         }
                     }
                     else -> Unit
