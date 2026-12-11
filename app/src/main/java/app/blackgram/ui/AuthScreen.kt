@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun AuthScreen(vm: SessionViewModel) {
     var modeTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Авторизация, 1 = Регистрация
-    var useAuthBot by rememberSaveable { mutableStateOf(false) }
+    var useAuthBot by rememberSaveable { mutableStateOf(true) }
 
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -93,9 +93,9 @@ fun AuthScreen(vm: SessionViewModel) {
             Tab(selected = modeTab == 1, onClick = { modeTab = 1; error = null; info = null }, text = { Text("Регистрация") })
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !useAuthBot, onClick = { useAuthBot = false; error = null }, label = { Text("Логин и пароль") })
-            FilterChip(selected = useAuthBot, onClick = { useAuthBot = true; error = null }, label = { Text("BLACKGRAM AUTH BOT") })
+        SectionCard {
+            Text("🏴‍☠️ +888 Анонимный", style = MaterialTheme.typography.titleMedium, color = GoldPrimary)
+            Text("Скоро в BLACKGRAM", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
         }
 
         if (modeTab == 1) {
@@ -153,17 +153,17 @@ fun AuthScreen(vm: SessionViewModel) {
             SectionCard {
                 Text(
                     if (modeTab == 1) "1. Получите виртуальный номер в BLACKGRAM AUTH BOT\n2. Введите его ниже и запросите код\n3. Введите код из AUTH BOT — аккаунт создастся с бонусом 1000 STARS"
-                    else "Введите привязанный виртуальный номер BLACKGRAM и получите одноразовый код в AUTH BOT.",
+                    else "Введите номер BlackGram. Как в Telegram: номер → код подтверждения → данные профиля.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                 )
             }
             OutlinedTextField(
                 value = virtualNumber,
-                onValueChange = { virtualNumber = it },
+                onValueChange = { virtualNumber = it; codeRequested = false },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Виртуальный номер (например +1… или +222…)") },
+                label = { Text("Номер BlackGram (например +1… или +222…)") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             )
             OutlinedButton(
@@ -180,14 +180,14 @@ fun AuthScreen(vm: SessionViewModel) {
                         busy = false
                     }
                 },
-            ) { Text(if (codeRequested) "Отправить код повторно" else "Получить код в AUTH BOT") }
+            ) { Text(if (codeRequested) "Отправить код повторно" else "Получить код") }
 
             OutlinedTextField(
                 value = otpCode,
                 onValueChange = { otpCode = it.filter(Char::isDigit).take(6) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Одноразовый 6-значный код BLACKGRAM") },
+                label = { Text("Код подтверждения") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
             if (modeTab == 1) {
