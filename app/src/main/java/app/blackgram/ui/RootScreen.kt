@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.weight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Chat
@@ -129,7 +129,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 52.dp)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(user.displayName.ifBlank { "BLACKGRAM" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("@${user.username}", style = MaterialTheme.typography.bodySmall, color = GoldPrimary)
                         }
