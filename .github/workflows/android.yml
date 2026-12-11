@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, master]
     paths: ["app/**", "gradle/**", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["app/**", "gradle/**", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml"]
   workflow_dispatch:
     inputs:
       build_type:
@@ -41,6 +43,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: Resolve build configuration
         id: cfg
