@@ -120,15 +120,42 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("Интерфейс и уведомления", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("BLACKGRAM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                Text("Настрой приложение под себя", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                HorizontalDivider()
+                Text("Оформление", fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Push-уведомления о событиях")
+                    Column(Modifier.weight(1f)) {
+                        Text("Тёмная тема")
+                        Text("Чёрное оформление BlackGram", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    }
+                    Text("Включена", color = GoldPrimary, style = MaterialTheme.typography.labelMedium)
+                }
+                HorizontalDivider()
+                Text("Чаты и уведомления", fontWeight = FontWeight.SemiBold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Push-уведомления")
+                        Text("Уведомления о новых событиях", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    }
                     Switch(checked = vm.pushAlertsEnabled, onCheckedChange = { vm.pushAlertsEnabled = it })
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Компактный режим чатов")
+                    Column(Modifier.weight(1f)) {
+                        Text("Компактный список чатов")
+                        Text("Уменьшенные отступы между диалогами", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    }
                     Switch(checked = vm.compactChatMode, onCheckedChange = { vm.compactChatMode = it })
                 }
+            }
+
+            SectionCard {
+                Text("Конфиденциальность и безопасность", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Активные устройства и входы", fontWeight = FontWeight.Medium)
+                Text("Проверяй, где открыт твой аккаунт, и завершай ненужные сессии ниже.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                HorizontalDivider()
+                Text("Защита аккаунта", fontWeight = FontWeight.Medium)
+                Text("Не передавай коды входа другим людям. BlackGram никогда не должен просить прислать пароль или код в чат.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
 
             SectionCard {
