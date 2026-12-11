@@ -27,6 +27,8 @@ import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.PersonSearch
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -83,6 +85,8 @@ fun ChatsScreen(
     val scope = rememberCoroutineScope()
     var chats by remember { mutableStateOf<List<ChatDto>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
+    var searchOpen by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
 
     suspend fun load() {
         ApiClient.chats().fold(
@@ -106,6 +110,9 @@ fun ChatsScreen(
                     IconButton(onClick = onOpenMenu) {
                         Icon(Icons.Filled.Menu, contentDescription = "Меню")
                     }
+                    IconButton(onClick = { searchOpen = !searchOpen; searchQuery = "" }) {
+                        Icon(if (searchOpen) Icons.Filled.Close else Icons.Filled.Search, contentDescription = "Поиск по чатам")
+                    }
                     IconButton(onClick = onOpenSearch) {
                         Icon(Icons.Filled.PersonSearch, contentDescription = "Найти пользователя")
                     }
@@ -114,7 +121,24 @@ fun ChatsScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().background(BgObsidian).padding(padding).padding(horizontal = 10.dp)) {
+            if (searchOpen) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
+                    singleLine = true,
+                    placeholder = { Text("Поиск по имени, username или сообщениям") },
+                )
+            }
             StatusBanner(error, isError = true)
+            val visibleChats = chats.filter { chat ->
+                val partner = chat.partner
+                val needle = searchQuery.trim().removePrefix("@")
+                needle.isBlank() ||
+                    partner.displayName.contains(needle, ignoreCase = true) ||
+                    partner.username.contains(needle, ignoreCase = true) ||
+                    (chat.lastMessage?.body?.contains(needle, ignoreCase = true) == true)
+            }
             if (chats.isEmpty() && error == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -124,8 +148,8 @@ fun ChatsScreen(
                     }
                 }
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(chats, key = { it.id }) { chat ->
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                    items(visibleChats, key = { it.id }) { chat ->
                         val title = chat.partner.displayName.ifBlank { chat.partner.username }
                         Column {
                             Row(
@@ -167,6 +191,9 @@ fun ChatsScreen(
                             }
                             HorizontalDivider(color = BgElevated, thickness = 0.6.dp)
                         }
+                    }
+                    if (visibleChats.isEmpty()) {
+                        item { Text("Ничего не найдено", color = TextSecondary, modifier = Modifier.padding(20.dp)) }
                     }
                 }
             }
