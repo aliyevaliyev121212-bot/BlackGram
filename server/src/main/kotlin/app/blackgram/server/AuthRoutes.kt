@@ -85,6 +85,9 @@ fun Route.authRoutes(
 
         /** Запрос одноразового кода BLACKGRAM через BLACKGRAM AUTH BOT по выданному виртуальному номеру. */
         post("/request-code") {
+            if (sendAuthCodeToTelegram == null) {
+                throw ApiException(HttpStatusCode.ServiceUnavailable, "BLACKGRAM AUTH BOT is not configured")
+            }
             val host = call.request.origin.remoteHost
             if (!otpLimiter.allow("otp-req:$host")) {
                 throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много запросов кода, подождите минуту")
@@ -130,15 +133,13 @@ fun Route.authRoutes(
                 tgUserId to code
             }
 
-            if (sendAuthCodeToTelegram != null) {
-                sendAuthCodeToTelegram(
+            sendAuthCodeToTelegram(
                     tgId,
                     "🔐 <b>Код подтверждения BLACKGRAM</b>\n\n" +
                         "Номер: <code>$phone</code>\n" +
                         "Одноразовый код: <code>$plainCode</code>\n" +
                         "Действует 5 минут. Никому не передавайте этот код.",
-                )
-            }
+            )
             call.respond(OkBody(message = "Одноразовый код отправлен в @${cfg.authBotUsername}"))
         }
 
@@ -153,6 +154,7 @@ fun Route.authRoutes(
             val codeTrimmed = req.code.trim()
             if (!Regex("^[0-9]{6}$").matches(codeTrimmed)) badRequest("Код должен состоять из 6 цифр")
 
+            var verificationError: ApiException? = null
             val resp = dbQuery {
                 val now = Instant.now()
                 val latestCode = AuthCodes.selectAll()
@@ -165,16 +167,22 @@ fun Route.authRoutes(
 
                 if (latestCode[AuthCodes.expiresAt].isBefore(now)) {
                     AuthCodes.update({ AuthCodes.id eq latestCode[AuthCodes.id] }) { it[AuthCodes.usedAt] = now }
-                    throw ApiException(HttpStatusCode.Unauthorized, "Срок действия кода истёк")
+                    verificationError = ApiException(HttpStatusCode.Unauthorized, "Срок действия кода истёк")
+                    return@dbQuery null
                 }
                 val attempts = latestCode[AuthCodes.attempts] + 1
                 if (attempts > latestCode[AuthCodes.maxAttempts]) {
-                    AuthCodes.update({ AuthCodes.id eq latestCode[AuthCodes.id] }) { it[AuthCodes.usedAt] = now }
-                    throw ApiException(HttpStatusCode.TooManyRequests, "Превышено число попыток ввода кода")
+                    AuthCodes.update({ AuthCodes.id eq latestCode[AuthCodes.id] }) {
+                        it[AuthCodes.usedAt] = now
+                        it[AuthCodes.attempts] = attempts
+                    }
+                    verificationError = ApiException(HttpStatusCode.TooManyRequests, "Превышено число попыток ввода кода")
+                    return@dbQuery null
                 }
                 if (!constantTimeEquals(latestCode[AuthCodes.codeHash], sha256Hex(codeTrimmed))) {
                     AuthCodes.update({ AuthCodes.id eq latestCode[AuthCodes.id] }) { it[AuthCodes.attempts] = attempts }
-                    throw ApiException(HttpStatusCode.Unauthorized, "Неверный одноразовый код")
+                    verificationError = ApiException(HttpStatusCode.Unauthorized, "Неверный одноразовый код")
+                    return@dbQuery null
                 }
 
                 // Помечаем код использованным сразу
@@ -241,8 +249,10 @@ fun Route.authRoutes(
                     )
                 }
             }
-            val status = if (resp.welcomeBonusAwarded) HttpStatusCode.Created else HttpStatusCode.OK
-            call.respond(status, resp)
+            verificationError?.let { throw it }
+            val response = resp ?: throw ApiException(HttpStatusCode.InternalServerError, "Не удалось подтвердить код")
+            val status = if (response.welcomeBonusAwarded) HttpStatusCode.Created else HttpStatusCode.OK
+            call.respond(status, response)
         }
     }
 

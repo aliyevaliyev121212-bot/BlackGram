@@ -296,7 +296,7 @@ object Db {
                 it[Users.welcomeBonusClaimed] = true
             }
         } else if (existing[Users.role] != "OWNER") {
-            Users.update({ Users.id eq existing[Users.id] }) { it[Users.role] = "OWNER" }
+            error("OWNER_USERNAME is already registered as a normal user. Refusing to promote an existing account; choose an unused OWNER_USERNAME.")
         }
     }
 }
