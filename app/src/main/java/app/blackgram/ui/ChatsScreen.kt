@@ -20,6 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AttachFile
@@ -56,6 +58,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.blackgram.net.ApiClient
 import app.blackgram.net.ChatDto
@@ -218,6 +221,7 @@ fun ChatDetailScreen(
     var text by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var uploading by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
     var showGiftDialog by remember { mutableStateOf(false) }
     var myInventory by remember { mutableStateOf<List<GiftItemDto>>(emptyList()) }
 
@@ -289,6 +293,29 @@ fun ChatDetailScreen(
                     )
                 uploading = false
             }
+        }
+    }
+
+    fun sendText() {
+        val payload = text.trim()
+        if (payload.isBlank() || sending || uploading) return
+        sending = true
+        error = null
+        scope.launch {
+            ApiClient.sendMessage(
+                chatId,
+                SendMessageRequest(body = payload, clientMsgId = UUID.randomUUID().toString()),
+            ).fold(
+                onSuccess = { msg ->
+                    if (messages.none { it.id == msg.id }) messages = messages + msg
+                    if (text.trim() == payload) text = ""
+                },
+                onFailure = {
+                    error = it.userMessage()
+                    if (text.isBlank()) text = payload
+                },
+            )
+            sending = false
         }
     }
 
@@ -384,31 +411,21 @@ fun ChatDetailScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                IconButton(enabled = !uploading, onClick = { mediaLauncher.launch("*/*") }) {
+                IconButton(enabled = !uploading && !sending, onClick = { mediaLauncher.launch("*/*") }) {
                     Icon(Icons.Filled.AttachFile, contentDescription = "Вложение")
                 }
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text(if (uploading) "Загрузка файла…" else "Сообщение…") },
+                    placeholder = { Text(if (uploading) "Загрузка файла…" else if (sending) "Отправка…" else "Сообщение…") },
                     maxLines = 4,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { sendText() }),
                 )
                 IconButton(
-                    enabled = !uploading && text.isNotBlank(),
-                    onClick = {
-                        val payload = text.trim()
-                        text = ""
-                        scope.launch {
-                            ApiClient.sendMessage(
-                                chatId,
-                                SendMessageRequest(body = payload, clientMsgId = UUID.randomUUID().toString()),
-                            ).fold(
-                                onSuccess = { msg -> if (messages.none { it.id == msg.id }) messages = messages + msg },
-                                onFailure = { error = it.userMessage() },
-                            )
-                        }
-                    },
+                    enabled = !uploading && !sending && text.isNotBlank(),
+                    onClick = { sendText() },
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Отправить", tint = GoldPrimary)
                 }
