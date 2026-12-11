@@ -86,7 +86,11 @@ fun Application.module(cfg: AppConfig) {
     install(Authentication) {
         jwt("auth") {
             verifier(JWT.require(Algorithm.HMAC256(cfg.jwtSecret)).withIssuer(cfg.jwtIssuer).build())
-            validate { cred -> if (cred.payload.getClaim("uid").asLong() != null) JWTPrincipal(cred.payload) else null }
+            validate { cred ->
+                val uid = cred.payload.getClaim("uid").asLong()
+                val jti = cred.payload.getClaim("jti").asString()
+                if (uid != null && !jti.isNullOrBlank()) JWTPrincipal(cred.payload) else null
+            }
             challenge { _, _ -> call.respond(HttpStatusCode.Unauthorized, ErrorBody("Нужна авторизация")) }
         }
     }

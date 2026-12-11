@@ -63,17 +63,16 @@ fun ApplicationCall.sessionJti(): String? =
 
 suspend fun ApplicationCall.requireActiveUser(): Long {
     val uid = userId()
-    val jti = sessionJti()
+    val jti = sessionJti()?.takeIf { it.isNotBlank() }
+        ?: throw ApiException(HttpStatusCode.Unauthorized, "Сессия недействительна")
     val row = dbQuery {
         val user = Users.selectAll().where { Users.id eq uid }.singleOrNull()
             ?: throw ApiException(HttpStatusCode.Unauthorized, "Аккаунт не найден")
-        if (jti != null) {
-            val sess = UserSessions.selectAll().where {
-                (UserSessions.jti eq jti) and (UserSessions.userId eq uid)
-            }.singleOrNull()
-            if (sess == null || sess[UserSessions.revokedAt] != null || sess[UserSessions.expiresAt].isBefore(Instant.now())) {
-                throw ApiException(HttpStatusCode.Unauthorized, "Сессия завершена")
-            }
+        val sess = UserSessions.selectAll().where {
+            (UserSessions.jti eq jti) and (UserSessions.userId eq uid)
+        }.singleOrNull()
+        if (sess == null || sess[UserSessions.revokedAt] != null || !sess[UserSessions.expiresAt].isAfter(Instant.now())) {
+            throw ApiException(HttpStatusCode.Unauthorized, "Сессия завершена")
         }
         user
     }
