@@ -58,3 +58,8 @@
 
 Подробная инструкция (включая выпуск подписанного `release.apk` и автопубликацию в `BLACKGRAM APK BOT`): [docs/CLOUD_APK_BUILD.md](docs/CLOUD_APK_BUILD.md).
 
+
+
+## Развёртывание
+
+Инструкция по запуску Ktor API и PostgreSQL на Render: [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md).
