@@ -8,27 +8,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +37,7 @@ import app.blackgram.net.UserDto
 import app.blackgram.session.SessionState
 import app.blackgram.session.SessionViewModel
 import app.blackgram.ui.theme.GoldPrimary
+import kotlinx.coroutines.launch
 
 sealed interface AppRoute {
     data object Home : AppRoute
@@ -58,15 +59,6 @@ sealed interface AppRoute {
     data object Owner : AppRoute
 }
 
-private enum class MainTab(val title: String, val icon: ImageVector, val route: AppRoute) {
-    Home("Главная", Icons.Filled.Home, AppRoute.Home),
-    Chats("Чаты", Icons.Filled.Chat, AppRoute.Chats),
-    Market("Маркет", Icons.Filled.Storefront, AppRoute.Marketplace),
-    Gifts("Подарки", Icons.Filled.Apps, AppRoute.Gifts),
-    Profile("Профиль", Icons.Filled.Person, AppRoute.Profile),
-    Owner("OWNER", Icons.Filled.AdminPanelSettings, AppRoute.Owner),
-}
-
 @Composable
 fun RootScreen(vm: SessionViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -81,7 +73,7 @@ fun RootScreen(vm: SessionViewModel = viewModel()) {
             ) {
                 Text(s.message)
                 Button(onClick = { vm.restore() }, modifier = Modifier.fillMaxWidth()) { Text("Повторить") }
-                OutlinedButton(onClick = { vm.logout() }, modifier = Modifier.fillMaxWidth()) { Text("Выйти из аккаунта") }
+                Button(onClick = { vm.logout() }, modifier = Modifier.fillMaxWidth()) { Text("Выйти из аккаунта") }
             }
         }
         is SessionState.LoggedIn -> AuthenticatedShell(vm, s.user)
@@ -90,70 +82,96 @@ fun RootScreen(vm: SessionViewModel = viewModel()) {
 
 @Composable
 private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
-    val tabs = MainTab.entries.filter { it != MainTab.Owner || user.role == "OWNER" }
-    val backStack = remember { mutableStateListOf<AppRoute>(AppRoute.Home) }
-    val current = backStack.lastOrNull() ?: AppRoute.Home
+    val backStack = remember { mutableStateListOf<AppRoute>(AppRoute.Chats) }
+    val current = backStack.lastOrNull() ?: AppRoute.Chats
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
 
     fun navigate(route: AppRoute) {
-        val isRootTab = tabs.any { it.route == route }
-        if (isRootTab) {
-            backStack.clear()
-            backStack.add(route)
-        } else {
-            backStack.add(route)
-        }
+        backStack.add(route)
     }
-
     fun pop() {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
+    val menuItems = buildList {
+        add("Чаты" to AppRoute.Chats)
+        add("Контакты и поиск" to AppRoute.UserSearch)
+        add("Звонки" to AppRoute.Home)
+        add("Мой профиль" to AppRoute.Profile)
+        add("Уведомления" to AppRoute.Notifications)
+        add("Настройки" to AppRoute.Settings)
+        add("Подарки" to AppRoute.Gifts)
+        add("Коллекции" to AppRoute.Collections)
+        add("Инвентарь" to AppRoute.Inventory)
+        add("Marketplace" to AppRoute.Marketplace)
+        add("Боты" to AppRoute.BotCatalog)
+        add("Stars" to AppRoute.Stars)
+        add("Premium" to AppRoute.Premium)
+        add("Виртуальные номера" to AppRoute.NumberPicker)
+        add("О приложении" to AppRoute.About)
+        if (user.role == "OWNER") add("OWNER" to AppRoute.Owner)
+    }
 
-    val showBottomBar = tabs.any { it.route == current }
-
-    Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
-                NavigationBar {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = tab.route == current,
-                            onClick = { navigate(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = tab.title) },
-                            label = { Text(tab.title, maxLines = 1) },
-                        )
-                    }
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("BLACKGRAM", color = GoldPrimary, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+                    Text("@${user.username}", style = MaterialTheme.typography.bodySmall)
                 }
+                menuItems.forEach { (label, route) ->
+                    NavigationDrawerItem(
+                        label = { Text(label) },
+                        selected = current == route,
+                        onClick = {
+                            backStack.clear()
+                            backStack.add(route)
+                            scope.launch { drawerState.close() }
+                        },
+                        modifier = Modifier.padding(horizontal = 10.dp),
+                    )
+                }
+                NavigationDrawerItem(
+                    label = { Text("Выйти из аккаунта") },
+                    selected = false,
+                    onClick = { scope.launch { drawerState.close() }; vm.logout() },
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                )
             }
         },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when (val r = current) {
-                AppRoute.Home -> HomeScreen(vm, user, ::navigate)
-                AppRoute.Chats -> ChatsScreen(
-                    onOpenChat = { id, title -> navigate(AppRoute.ChatDetail(id, title)) },
-                    onOpenSearch = { navigate(AppRoute.UserSearch) },
-                )
-                is AppRoute.ChatDetail -> ChatDetailScreen(r.chatId, r.title, user, ::pop)
-                AppRoute.UserSearch -> UserSearchScreen(
-                    onBack = ::pop,
-                    onOpenChat = { id, title ->
-                        pop()
-                        navigate(AppRoute.ChatDetail(id, title))
-                    },
-                )
-                AppRoute.NumberPicker -> NumberPickerScreen(vm, user, ::pop)
-                AppRoute.Stars -> StarsScreen(vm, user, ::pop)
-                AppRoute.Premium -> PremiumScreen(vm, user, ::pop)
-                AppRoute.Gifts -> GiftsScreen(vm, ::pop)
-                AppRoute.Collections -> CollectionsScreen(::pop)
-                AppRoute.Inventory -> InventoryScreen(::pop)
-                AppRoute.Marketplace -> MarketplaceScreen(vm, user)
-                AppRoute.BotCatalog -> BotCatalogScreen(::pop)
-                AppRoute.Notifications -> NotificationsScreen(vm, ::pop)
-                AppRoute.Settings -> SettingsScreen(vm, ::pop)
-                AppRoute.About -> AboutScreen(::pop)
-                AppRoute.Profile -> ProfileScreen(vm, user, ::navigate)
-                AppRoute.Owner -> if (user.role == "OWNER") OwnerScreen() else HomeScreen(vm, user, ::navigate)
+    ) {
+        Scaffold { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                when (val r = current) {
+                    AppRoute.Home -> HomeScreen(vm, user, ::navigate)
+                    AppRoute.Chats -> ChatsScreen(
+                        onOpenChat = { id, title -> navigate(AppRoute.ChatDetail(id, title)) },
+                        onOpenSearch = { navigate(AppRoute.UserSearch) },
+                        onOpenMenu = { scope.launch { drawerState.open() } },
+                    )
+                    is AppRoute.ChatDetail -> ChatDetailScreen(r.chatId, r.title, user, ::pop)
+                    AppRoute.UserSearch -> UserSearchScreen(
+                        onBack = ::pop,
+                        onOpenChat = { id, title ->
+                            pop()
+                            navigate(AppRoute.ChatDetail(id, title))
+                        },
+                    )
+                    AppRoute.NumberPicker -> NumberPickerScreen(vm, user, ::pop)
+                    AppRoute.Stars -> StarsScreen(vm, user, ::pop)
+                    AppRoute.Premium -> PremiumScreen(vm, user, ::pop)
+                    AppRoute.Gifts -> GiftsScreen(vm, ::pop)
+                    AppRoute.Collections -> CollectionsScreen(::pop)
+                    AppRoute.Inventory -> InventoryScreen(::pop)
+                    AppRoute.Marketplace -> MarketplaceScreen(vm, user)
+                    AppRoute.BotCatalog -> BotCatalogScreen(::pop)
+                    AppRoute.Notifications -> NotificationsScreen(vm, ::pop)
+                    AppRoute.Settings -> SettingsScreen(vm, ::pop)
+                    AppRoute.About -> AboutScreen(::pop)
+                    AppRoute.Profile -> ProfileScreen(vm, user, ::navigate)
+                    AppRoute.Owner -> if (user.role == "OWNER") OwnerScreen() else ProfileScreen(vm, user, ::navigate)
+                }
             }
         }
     }
@@ -163,9 +181,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
             onDismissRequest = { vm.dismissWelcomeBanner() },
             title = { Text("BLACKGRAM", color = GoldPrimary, fontWeight = FontWeight.Bold) },
             text = { Text(bannerText, style = MaterialTheme.typography.bodyLarge) },
-            confirmButton = {
-                Button(onClick = { vm.dismissWelcomeBanner() }) { Text("Отлично") }
-            },
+            confirmButton = { Button(onClick = { vm.dismissWelcomeBanner() }) { Text("Отлично") } },
         )
     }
 }
