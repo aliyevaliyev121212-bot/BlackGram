@@ -143,22 +143,26 @@ jobs:
           [ ${#CERT} -eq 64 ] || { echo "Не удалось получить отпечаток подписи"; exit 1; }
           echo "CERT_SHA256=$CERT" >> "$GITHUB_ENV"
 
-      - name: Upload release to Blackgram server (optional)
-        if: steps.key.outputs.mode == 'release'
+      - name: Publish APK to Blackgram bot
+        if: github.event_name != 'pull_request'
         env:
           TOKEN: ${{ secrets.CI_UPLOAD_TOKEN }}
           NOTES: ${{ github.event.head_commit.message }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "::notice::Публикация на сервер BLACKGRAM пропущена: задайте vars.SERVER_URL и secrets.CI_UPLOAD_TOKEN для автопубликации в APK BOT."
-            exit 0
+            echo "::error::Не задан GitHub secret CI_UPLOAD_TOKEN. APK не опубликован в боте."
+            exit 1
+          fi
+          CERT_ARGS=()
+          if [ -n "${CERT_SHA256:-}" ]; then
+            CERT_ARGS+=( -F "certSha256=$CERT_SHA256" )
           fi
           curl -sS --fail-with-body --retry 3 --max-time 900 \
             -H "X-CI-Token: $TOKEN" \
             -F "apk=@$APK" \
             -F "versionName=$VERSION_NAME" \
             -F "versionCode=$VERSION_CODE" \
-            -F "certSha256=$CERT_SHA256" \
+            "${CERT_ARGS[@]}" \
             --form-string "notes=${NOTES:0:400}" \
             "$EFFECTIVE_SERVER_URL/api/ci/releases"
 
