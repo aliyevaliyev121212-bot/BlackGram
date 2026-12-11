@@ -12,7 +12,7 @@ import io.ktor.server.request.receiveMultipart
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondFile
-import io.ktor.utils.io.jvm.javaio.toInputStream
+import io.ktor.utils.io.jvm.javaio.copyTo
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -63,20 +63,13 @@ class FileStorage(private val dir: File, private val maxBytes: Long) {
         if (Validation.fileName(name)) File(dir, name).takeIf { it.isFile } else null
 
     /** Сохраняет поток во временный файл с контролем размера, затем переименовывает по реальному типу. */
-    fun save(input: java.io.InputStream, allowDocuments: Boolean = false): Triple<String, SniffedType, Long> {
+    suspend fun save(channel: io.ktor.utils.io.ByteReadChannel, allowDocuments: Boolean = false): Triple<String, SniffedType, Long> {
         val tmp = File.createTempFile("upload-", ".part", dir)
         try {
-            var total = 0L
-            tmp.outputStream().use { out ->
-                val buf = ByteArray(64 * 1024)
-                while (true) {
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    total += n
-                    if (total > maxBytes) throw ApiException(HttpStatusCode.PayloadTooLarge, "Файл больше ${maxBytes / 1024 / 1024} МБ")
-                    out.write(buf, 0, n)
-                }
+            val total = tmp.outputStream().use { out ->
+                channel.copyTo(out, maxBytes + 1)
             }
+            if (total > maxBytes) throw ApiException(HttpStatusCode.PayloadTooLarge, "Файл больше ${maxBytes / 1024 / 1024} МБ")
             if (total == 0L) badRequest("Пустой файл")
             val head = tmp.inputStream().use { it.readNBytes(512) }
             val type = sniffType(head, allowDocuments)
@@ -167,7 +160,7 @@ suspend fun ApplicationCall.receiveUpload(
     receiveMultipart().forEachPart { part ->
         try {
             if (part is PartData.FileItem && result == null) {
-                result = part.provider().toInputStream().use { storage.save(it, allowDocuments) }
+                result = storage.save(part.provider(), allowDocuments)
             }
         } finally {
             part.dispose()
