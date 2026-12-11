@@ -54,6 +54,12 @@ class AuthBotService(
 
     suspend fun handleUpdate(update: JsonObject) = handle(update)
 
+    suspend fun sendDirect(telegramUserId: Long, html: String) {
+        withContext(Dispatchers.IO) {
+            api.sendMessage(telegramUserId.toString(), html)
+        }
+    }
+
     private suspend fun handle(update: JsonObject) {
         update["callback_query"]?.jsonObject?.let { handleCallback(it); return }
         val msg = update["message"]?.jsonObject ?: return
@@ -75,7 +81,7 @@ class AuthBotService(
             "/status" -> sendStatus(chatId, tgUserId)
             else -> send(
                 chatId,
-                "Команды BLACKGRAM AUTH BOT:\n/number — получить виртуальный номер\n/code — получить одноразовый код\n/status — статус привязки",
+                "Команды BLACKGRAM:\n/number — получить виртуальный номер\n/code — получить одноразовый код\n/status — статус привязки",
             )
         }
     }
