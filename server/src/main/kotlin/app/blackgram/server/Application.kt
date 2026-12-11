@@ -107,7 +107,11 @@ fun Application.module(cfg: AppConfig) {
         }
     }
     routing {
-        get("/miniapp") {\n            val html = Application::class.java.classLoader.getResource("miniapp/index.html")?.readText()\n            if (html == null) call.respond(HttpStatusCode.NotFound, ErrorBody("Mini App не найдено"))\n            else call.respondText(html, ContentType.Text.Html)\n        }\n        get("/admin") {
+        get("/miniapp") {
+            val html = Application::class.java.classLoader.getResource("miniapp/index.html")?.readText()
+            if (html == null) call.respond(HttpStatusCode.NotFound, ErrorBody("Mini App не найдено"))
+            else call.respondText(html, ContentType.Text.Html)
+        }\n        get("/admin") {
             val html = Application::class.java.classLoader.getResource("admin/index.html")?.readText()
             if (html == null) call.respond(HttpStatusCode.NotFound, ErrorBody("Админ-панель не найдена"))
             else call.respondText(html, ContentType.Text.Html)
