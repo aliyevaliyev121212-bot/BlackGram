@@ -2,7 +2,7 @@ name: Android APK (Cloud Build)
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, restore/full-blackgram-source]
     paths: ["app/**", "gradle/**", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml"]
   pull_request:
     paths: ["app/**", "gradle/**", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml"]
