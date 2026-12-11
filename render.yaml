@@ -1,0 +1,43 @@
+databases:
+  - name: blackgram-db
+    databaseName: blackgram
+    user: blackgram
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: blackgram-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DB_URL
+        fromDatabase:
+          name: blackgram-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: blackgram-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: blackgram-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OWNER_USERNAME
+        value: owner
+      - key: OWNER_PASSWORD
+        generateValue: true
+      - key: CI_UPLOAD_TOKEN
+        generateValue: true
+      - key: BOT_TOKEN
+        sync: false
+      - key: AUTH_BOT_TOKEN
+        sync: false
+      - key: BOT_CHANNEL
+        sync: false

@@ -36,16 +36,25 @@ data class AppConfig(
             require(Validation.username(ownerUsername) == null) { "OWNER_USERNAME: ${Validation.username(ownerUsername)}" }
             val ownerPassword = req("OWNER_PASSWORD")
             require(ownerPassword.length >= 12) { "OWNER_PASSWORD должен быть не короче 12 символов" }
+            val rawDbUrl = req("DB_URL")
+            val jdbcDbUrl = when {
+                rawDbUrl.startsWith("postgres://") -> "jdbc:postgresql://" + rawDbUrl.removePrefix("postgres://")
+                rawDbUrl.startsWith("postgresql://") -> "jdbc:postgresql://" + rawDbUrl.removePrefix("postgresql://")
+                else -> rawDbUrl
+            }
+            val publicBaseUrl = (env["PUBLIC_BASE_URL"] ?: env["RENDER_EXTERNAL_URL"])
+                ?.takeIf { it.isNotBlank() }?.trimEnd('/')
+                ?: error("Не задана переменная окружения PUBLIC_BASE_URL (или RENDER_EXTERNAL_URL)")
 
             return AppConfig(
                 port = env["PORT"]?.toIntOrNull() ?: 8080,
-                dbUrl = req("DB_URL"),
+                dbUrl = jdbcDbUrl,
                 dbUser = req("DB_USER"),
                 dbPassword = req("DB_PASSWORD"),
                 jwtSecret = secret,
                 jwtIssuer = env["JWT_ISSUER"] ?: "blackgram",
                 storageDir = File(env["STORAGE_DIR"] ?: "./server-data/files"),
-                publicBaseUrl = req("PUBLIC_BASE_URL").trimEnd('/'),
+                publicBaseUrl = publicBaseUrl,
                 ownerUsername = ownerUsername,
                 ownerPassword = ownerPassword,
                 maxUploadBytes = env["MAX_UPLOAD_BYTES"]?.toLongOrNull() ?: (25L * 1024 * 1024),
