@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Blackgram" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg_black</item>
+        <item name="android:statusBarColor">@color/bg_black</item>
+        <item name="android:navigationBarColor">@color/bg_black</item>
+    </style>
+</resources>

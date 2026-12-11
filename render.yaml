@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: blackgram-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      # Neon PostgreSQL connection values are entered in Render Dashboard.
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OWNER_USERNAME
+        value: owner
+      - key: OWNER_PASSWORD
+        generateValue: true
+      - key: CI_UPLOAD_TOKEN
+        generateValue: true
+      - key: BOT_TOKEN
+        sync: false
+      - key: AUTH_BOT_TOKEN
+        sync: false
+      - key: BOT_CHANNEL
+        sync: false

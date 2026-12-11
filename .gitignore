@@ -1,0 +1,13 @@
+.gradle/
+build/
+app/build/
+server/build/
+.idea/
+*.iml
+local.properties
+.env
+*.jks
+*.keystore
+server-data/
+.DS_Store
+*.log

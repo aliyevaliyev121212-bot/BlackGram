@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: blackgram
+      POSTGRES_USER: blackgram
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blackgram"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      DB_URL: jdbc:postgresql://db:5432/blackgram
+      DB_USER: blackgram
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?задайте JWT_SECRET в .env}
+      OWNER_USERNAME: ${OWNER_USERNAME:?задайте OWNER_USERNAME в .env}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?задайте OWNER_PASSWORD в .env}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?задайте PUBLIC_BASE_URL в .env}
+      STORAGE_DIR: /data/files
+      RELEASES_DIR: /data/releases
+      CI_UPLOAD_TOKEN: ${CI_UPLOAD_TOKEN:?задайте CI_UPLOAD_TOKEN в .env}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      BOT_USERNAME: ${BOT_USERNAME:-BlackgramApkBot}
+      AUTH_BOT_TOKEN: ${AUTH_BOT_TOKEN:-}
+      AUTH_BOT_USERNAME: ${AUTH_BOT_USERNAME:-BlackgramAuthBot}
+      BOT_CHANNEL: ${BOT_CHANNEL:-}
+      BOT_API_URL: ${BOT_API_URL:-https://api.telegram.org}
+      BOT_MAX_SEND_BYTES: ${BOT_MAX_SEND_BYTES:-52428800}
+    volumes:
+      - files:/data/files
+      - releases:/data/releases
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
+  files:
+  releases:
