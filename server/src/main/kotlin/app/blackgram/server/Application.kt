@@ -2,6 +2,7 @@ package app.blackgram.server
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -20,6 +21,7 @@ import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.partialcontent.PartialContent
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
@@ -95,6 +97,11 @@ fun Application.module(cfg: AppConfig) {
         }
     }
     routing {
+        get("/admin") {
+            val html = Application::class.java.classLoader.getResource("admin/index.html")?.readText()
+            if (html == null) call.respond(HttpStatusCode.NotFound, ErrorBody("Админ-панель не найдена"))
+            else call.respondText(html, ContentType.Text.Html)
+        }
         get("/health") { call.respond(HealthDto("ok", APP_VERSION, Instant.now().toString())) }
         fileRoutes(storage, urls)
         authRoutes(
