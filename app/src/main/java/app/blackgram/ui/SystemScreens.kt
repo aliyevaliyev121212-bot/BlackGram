@@ -138,14 +138,14 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit) {
                         Text("Push-уведомления")
                         Text("Уведомления о новых событиях", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     }
-                    Switch(checked = vm.pushAlertsEnabled, onCheckedChange = { vm.setPushAlertsEnabled(it) })
+                    Switch(checked = vm.pushAlertsEnabled, onCheckedChange = { vm.updatePushAlertsEnabled(it) })
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Компактный список чатов")
                         Text("Уменьшенные отступы между диалогами", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     }
-                    Switch(checked = vm.compactChatMode, onCheckedChange = { vm.setCompactChatMode(it) })
+                    Switch(checked = vm.compactChatMode, onCheckedChange = { vm.updateCompactChatMode(it) })
                 }
             }
 
