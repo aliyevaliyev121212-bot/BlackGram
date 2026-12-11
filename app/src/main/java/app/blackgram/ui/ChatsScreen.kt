@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -77,6 +78,9 @@ import app.blackgram.ui.theme.TextSecondary
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 import java.util.UUID
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Экран 6: Список чатов BLACKGRAM с WebSocket-обновлением в реальном времени. */
 @Composable
@@ -344,7 +348,22 @@ fun ChatDetailScreen(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(messages, key = { it.id }) { m ->
+                itemsIndexed(messages, key = { _, message -> message.id }) { index, m ->
+                    val messageDate = m.createdAt.take(10)
+                    val previousDate = messages.getOrNull(index - 1)?.createdAt?.take(10)
+                    if (index == 0 || messageDate != previousDate) {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = formatChatDate(messageDate),
+                                color = TextSecondary,
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(BgSurface)
+                                    .padding(horizontal = 12.dp, vertical = 5.dp),
+                            )
+                        }
+                    }
                     val isMine = m.senderId == currentUser.id
                     Row(
                         Modifier.fillMaxWidth(),
@@ -557,3 +576,9 @@ fun UserSearchScreen(
         )
     }
 }
+
+
+private fun formatChatDate(value: String): String =
+    runCatching {
+        LocalDate.parse(value).format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale("ru")))
+    }.getOrDefault(value)
