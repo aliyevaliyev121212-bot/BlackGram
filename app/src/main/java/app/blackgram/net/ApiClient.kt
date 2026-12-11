@@ -115,8 +115,9 @@ object ApiClient {
                 "/ws/chat"
             while (isActive && token == currentToken) {
                 runCatching {
-                    http.webSocket(wsUrl) {
+                    http.webSocket(wsUrl, request = {
                         header(HttpHeaders.Authorization, "Bearer $currentToken")
+                    }) {
                         for (frame in incoming) {
                             if (frame is Frame.Text) {
                                 runCatching { jsonCfg.decodeFromString<WsEvent>(frame.readText()) }
