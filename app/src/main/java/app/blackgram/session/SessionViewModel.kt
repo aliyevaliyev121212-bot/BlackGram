@@ -38,8 +38,20 @@ class SessionViewModel : ViewModel() {
     var unreadNotifications by mutableIntStateOf(0)
         private set
 
-    var pushAlertsEnabled by mutableStateOf(true)
-    var compactChatMode by mutableStateOf(false)
+    var pushAlertsEnabled by mutableStateOf(Session.getBoolean("push_alerts", true))
+        private set
+    var compactChatMode by mutableStateOf(Session.getBoolean("compact_chats", false))
+        private set
+
+    fun setPushAlertsEnabled(enabled: Boolean) {
+        pushAlertsEnabled = enabled
+        Session.setBoolean("push_alerts", enabled)
+    }
+
+    fun setCompactChatMode(enabled: Boolean) {
+        compactChatMode = enabled
+        Session.setBoolean("compact_chats", enabled)
+    }
 
     init { restore() }
 
