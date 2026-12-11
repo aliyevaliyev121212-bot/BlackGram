@@ -25,7 +25,5 @@ services:
         generateValue: true
       - key: BOT_TOKEN
         sync: false
-      - key: AUTH_BOT_TOKEN
-        sync: false
       - key: BOT_CHANNEL
         sync: false
