@@ -144,7 +144,7 @@ jobs:
           echo "CERT_SHA256=$CERT" >> "$GITHUB_ENV"
 
       - name: Publish APK to Blackgram bot
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && steps.key.outputs.mode == 'release'
         env:
           TOKEN: ${{ secrets.CI_UPLOAD_TOKEN }}
           NOTES: ${{ github.event.head_commit.message }}
