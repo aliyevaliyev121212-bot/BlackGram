@@ -59,6 +59,16 @@ fun Application.module(cfg: AppConfig) {
     val authBot = cfg.authBotToken?.let { AuthBotService(cfg, TelegramApi(it, cfg.botApiUrl), log) }
     if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: BLACKGRAM AUTH BOT отключён")
 
+    // Добавляем кнопку запуска Mini App в меню @BlackgramAuthBot.
+    cfg.authBotToken?.let { token ->
+        runCatching {
+            val payload = Json.parseToJsonElement(
+                """{"menu_button":{"type":"web_app","text":"Открыть BlackGram","web_app":{"url":"${cfg.publicBaseUrl}/miniapp"}}}""",
+            ) as kotlinx.serialization.json.JsonObject
+            TelegramApi(token, cfg.botApiUrl).call("setChatMenuButton", payload)
+        }.onFailure { log.warn("Не удалось установить кнопку Mini App в меню AUTH BOT: ${it::class.simpleName}") }
+    }
+
     environment.monitor.subscribe(ApplicationStopped) { botScope.cancel() }
 
     install(CallLogging)
@@ -97,7 +107,7 @@ fun Application.module(cfg: AppConfig) {
         }
     }
     routing {
-        get("/admin") {
+        get("/miniapp") {\n            val html = Application::class.java.classLoader.getResource("miniapp/index.html")?.readText()\n            if (html == null) call.respond(HttpStatusCode.NotFound, ErrorBody("Mini App не найдено"))\n            else call.respondText(html, ContentType.Text.Html)\n        }\n        get("/admin") {
             val html = Application::class.java.classLoader.getResource("admin/index.html")?.readText()
             if (html == null) call.respond(HttpStatusCode.NotFound, ErrorBody("Админ-панель не найдена"))
             else call.respondText(html, ContentType.Text.Html)
