@@ -53,20 +53,21 @@ fun Application.module(cfg: AppConfig) {
     val chatHub = ChatHub()
 
     val botScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    val apkBot = cfg.botToken?.let { BotService(cfg, TelegramApi(it, cfg.botApiUrl), releases, log) }
-    if (apkBot != null) apkBot.start(botScope) else log.warn("BOT_TOKEN не задан: BLACKGRAM APK BOT отключён")
+    // Один Telegram-бот и один getUpdates poller обслуживают APK и авторизацию.
+    val telegramApi = cfg.botToken?.let { TelegramApi(it, cfg.botApiUrl) }
+    val authBot = telegramApi?.let { AuthBotService(cfg, it, log) }
+    val apkBot = telegramApi?.let { BotService(cfg, it, releases, log, authBot) }
+    if (apkBot != null) apkBot.start(botScope)
+    else log.warn("BOT_TOKEN не задан: Telegram-функции BlackGram отключены")
 
-    val authBot = cfg.authBotToken?.let { AuthBotService(cfg, TelegramApi(it, cfg.botApiUrl), log) }
-    if (authBot != null) authBot.start(botScope) else log.warn("AUTH_BOT_TOKEN не задан: BLACKGRAM AUTH BOT отключён")
-
-    // Добавляем кнопку запуска Mini App в меню @BlackgramAuthBot.
-    cfg.authBotToken?.let { token ->
+    // Кнопка Mini App устанавливается в меню единственного @BlackgramApkBot.
+    cfg.botToken?.let { token ->
         runCatching {
             val payload = Json.parseToJsonElement(
                 """{"menu_button":{"type":"web_app","text":"Открыть BlackGram","web_app":{"url":"${cfg.publicBaseUrl}/miniapp"}}}""",
             ) as kotlinx.serialization.json.JsonObject
             TelegramApi(token, cfg.botApiUrl).call("setChatMenuButton", payload)
-        }.onFailure { log.warn("Не удалось установить кнопку Mini App в меню AUTH BOT: ${it::class.simpleName}") }
+        }.onFailure { log.warn("Не удалось установить кнопку Mini App в меню BlackGram bot: ${it::class.simpleName}") }
     }
 
     environment.monitor.subscribe(ApplicationStopped) { botScope.cancel() }
