@@ -2,7 +2,7 @@ name: Android APK (Cloud Build)
 
 on:
   push:
-    branches: [main, master, restore/full-blackgram-source]
+    branches: [main, master, restore/full-nerogram-source]
     paths: ["app/**", "gradle/**", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml"]
   pull_request:
     paths: ["app/**", "gradle/**", "build.gradle.kts", "settings.gradle.kts", ".github/workflows/android.yml"]
@@ -18,7 +18,7 @@ on:
           - debug
           - release
       server_url:
-        description: "URL сервера BLACKGRAM (например https://api.example.com). Если пусто — берётся vars.SERVER_URL"
+        description: "URL сервера NEROGRAM (например https://api.example.com). Если пусто — берётся vars.SERVER_URL"
         required: false
         default: ""
         type: string
@@ -66,7 +66,7 @@ jobs:
           URL="${INPUT_URL:-$VAR_URL}"
           URL="${URL%/}"
           if [ -z "$URL" ]; then
-            URL="https://blackgram-api-kwxf.onrender.com"
+            URL="https://nerogram-api-kwxf.onrender.com"
           fi
           VERSION_NAME="0.1.${VERSION_CODE}"
           echo "EFFECTIVE_SERVER_URL=$URL" >> "$GITHUB_ENV"
@@ -116,11 +116,11 @@ jobs:
           if [ "${{ steps.key.outputs.mode }}" = "release" ]; then
             gradle :app:assembleRelease -PserverUrl="$EFFECTIVE_SERVER_URL" -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
             RAW_APK="app/build/outputs/apk/release/app-release.apk"
-            OUT_APK="blackgram-${VERSION_NAME}-release.apk"
+            OUT_APK="nerogram-${VERSION_NAME}-release.apk"
           else
             gradle :app:assembleDebug -PserverUrl="$EFFECTIVE_SERVER_URL" -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
             RAW_APK="app/build/outputs/apk/debug/app-debug.apk"
-            OUT_APK="blackgram-${VERSION_NAME}-debug.apk"
+            OUT_APK="nerogram-${VERSION_NAME}-debug.apk"
           fi
 
           [ -f "$RAW_APK" ] || { echo "::error::APK файл не найден: $RAW_APK"; exit 1; }
@@ -143,7 +143,7 @@ jobs:
           [ ${#CERT} -eq 64 ] || { echo "Не удалось получить отпечаток подписи"; exit 1; }
           echo "CERT_SHA256=$CERT" >> "$GITHUB_ENV"
 
-      - name: Publish APK to Blackgram bot
+      - name: Publish APK to NeroGram bot
         if: github.event_name != 'pull_request' && steps.key.outputs.mode == 'release'
         env:
           TOKEN: ${{ secrets.CI_UPLOAD_TOKEN }}
@@ -169,14 +169,14 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: blackgram-apk
+          name: nerogram-apk
           path: ${{ env.OUT_APK }}
           retention-days: 14
 
       - name: Write build summary
         run: |
           {
-            echo "## BLACKGRAM Android APK"
+            echo "## NEROGRAM Android APK"
             echo ""
             echo "- **Режим сборки:** \`${{ steps.key.outputs.mode }}\`"
             echo "- **Версия:** \`$VERSION_NAME\` (code \`$VERSION_CODE\`)"
@@ -185,7 +185,7 @@ jobs:
             echo "- **SHA-256:** \`$APK_SHA256\`"
             echo ""
             echo "### Как установить на Android"
-            echo "1. Скачайте архив артефакта **blackgram-apk** внизу этой страницы."
+            echo "1. Скачайте архив артефакта **nerogram-apk** внизу этой страницы."
             echo "2. Распакуйте ZIP — внутри находится файл \`.apk\`."
             echo "3. Перенесите \`.apk\` на телефон и откройте его для установки (разрешив установку из этого источника)."
           } >> "$GITHUB_STEP_SUMMARY"
