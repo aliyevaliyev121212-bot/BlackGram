@@ -26,6 +26,7 @@ import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.Transaction
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.insert
+import org.jetbrains.exposed.sql.inList
 import org.jetbrains.exposed.sql.or
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
@@ -106,7 +107,8 @@ private fun Transaction.messageDto(r: org.jetbrains.exposed.sql.ResultRow, sende
 
 private fun Transaction.requireChatMember(chatId: Long, userId: Long): org.jetbrains.exposed.sql.ResultRow {
     val chat = Chats.selectAll().where { Chats.id eq chatId }.singleOrNull() ?: notFound("Чат не найден")
-    if (chat[Chats.userA] != userId && chat[Chats.userB] != userId) forbidden("Нет доступа к этому чату")
+    val member = ChatMembers.selectAll().where { (ChatMembers.chatId eq chatId) and (ChatMembers.userId eq userId) }.any()
+    if (!member && chat[Chats.userA] != userId && chat[Chats.userB] != userId) forbidden("Нет доступа к этому чату")
     return chat
 }
 
@@ -120,48 +122,40 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
         get("/api/chats") {
             val uid = call.requireActiveUser()
             val list = dbQuery {
-                val chats = Chats.selectAll()
-                    .where { (Chats.userA eq uid) or (Chats.userB eq uid) }
-                    .orderBy(Chats.lastMessageAt, SortOrder.DESC)
-                    .toList()
-                val partnerIds = chats.map { if (it[Chats.userA] == uid) it[Chats.userB] else it[Chats.userA] }.toSet()
-                val partners = if (partnerIds.isEmpty()) emptyMap() else {
-                    Users.selectAll().where { Users.id inList partnerIds }.associateBy { it[Users.id] }
-                }
-                val partnerNums = numbersByUser(partnerIds)
+                val memberChatIds = ChatMembers.selectAll().where { ChatMembers.userId eq uid }.map { it[ChatMembers.chatId] }
+                val chats = Chats.selectAll().where {
+                    (Chats.userA eq uid) or (Chats.userB eq uid) or (Chats.id inList memberChatIds)
+                }.orderBy(Chats.lastMessageAt, SortOrder.DESC).toList()
                 val now = Instant.now()
-
                 chats.mapNotNull { c ->
                     val chatId = c[Chats.id]
-                    val partnerId = if (c[Chats.userA] == uid) c[Chats.userB] else c[Chats.userA]
-                    val partnerRow = partners[partnerId] ?: return@mapNotNull null
-                    val lastMsgRow = Messages.selectAll()
-                        .where { Messages.chatId eq chatId }
-                        .orderBy(Messages.id, SortOrder.DESC)
-                        .limit(1)
-                        .singleOrNull()
+                    val group = c[Chats.isGroup]
+                    val memberIds = if (group) ChatMembers.selectAll().where { ChatMembers.chatId eq chatId }.map { it[ChatMembers.userId] } else listOf(if (c[Chats.userA] == uid) c[Chats.userB] else c[Chats.userA])
+                    val peerId = memberIds.firstOrNull { it != uid } ?: uid
+                    val peer = Users.selectAll().where { Users.id eq peerId }.singleOrNull() ?: return@mapNotNull null
+                    val lastMsgRow = Messages.selectAll().where { Messages.chatId eq chatId }.orderBy(Messages.id, SortOrder.DESC).limit(1).singleOrNull()
                     val lastMsg = lastMsgRow?.let { m ->
-                        val senderName = if (m[Messages.senderId] == uid) "me" else partnerRow[Users.username]
-                        messageDto(m, senderName, urls)
+                        val sender = Users.selectAll().where { Users.id eq m[Messages.senderId] }.singleOrNull()
+                        messageDto(m, if (m[Messages.senderId] == uid) "me" else sender?.get(Users.username) ?: "user", urls)
                     }
                     val unread = Messages.selectAll().where {
                         (Messages.chatId eq chatId) and (Messages.senderId neq uid) and (Messages.status neq "READ")
                     }.count().toInt()
-
+                    val memberCount = if (group) memberIds.size else 2
                     ChatDto(
                         id = chatId,
                         partner = ChatPartnerDto(
-                            id = partnerId,
-                            username = partnerRow[Users.username],
-                            displayName = partnerRow[Users.displayName],
-                            avatarUrl = urls.file(partnerRow[Users.avatarFile]),
-                            premiumUntil = partnerRow[Users.premiumUntil]?.takeIf { it.isAfter(now) }?.toString(),
-                            numbers = partnerNums[partnerId].orEmpty(),
-                            isOnline = hub.isOnline(partnerId),
+                            id = peerId,
+                            username = if (group) "group" else peer[Users.username],
+                            displayName = if (group) c[Chats.title] ?: "Группа" else peer[Users.displayName],
+                            avatarUrl = if (group) null else urls.file(peer[Users.avatarFile]),
+                            premiumUntil = if (group) null else peer[Users.premiumUntil]?.takeIf { it.isAfter(now) }?.toString(),
+                            numbers = if (group) emptyList() else numbersOf(peerId),
+                            isOnline = if (group) false else hub.isOnline(peerId),
                         ),
-                        lastMessage = lastMsg,
-                        unreadCount = unread,
+                        lastMessage = lastMsg, unreadCount = unread,
                         lastMessageAt = c[Chats.lastMessageAt].toString(),
+                        isGroup = group, title = c[Chats.title], membersCount = memberCount,
                     )
                 }
             }
@@ -209,6 +203,87 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
                 )
             }
             call.respond(HttpStatusCode.Created, dto)
+        }
+
+        post("/api/groups") {
+            val uid = call.requireActiveUser()
+            val req = call.receive<CreateGroupRequest>()
+            val title = req.title.trim()
+            if (title.length !in 1..64) badRequest("Название группы должно содержать от 1 до 64 символов")
+            val ids = (req.memberIds + uid).distinct()
+            if (ids.size !in 2..100) badRequest("В группе должно быть от 2 до 100 участников")
+            val groupId = dbQuery {
+                val valid = Users.selectAll().where { Users.id inList ids }.map { it[Users.id] }.toSet()
+                if (valid.size != ids.size) notFound("Один или несколько пользователей не найдены")
+                if (Users.selectAll().where { Users.id inList ids }.any { it[Users.isBanned] }) conflict("В группе не может быть заблокированный пользователь")
+                val id = Chats.insert {
+                    it[Chats.userA] = uid
+                    it[Chats.userB] = uid
+                    it[Chats.isGroup] = true
+                    it[Chats.title] = title
+                }[Chats.id]
+                ids.forEach { memberId ->
+                    ChatMembers.insert {
+                        it[ChatMembers.chatId] = id
+                        it[ChatMembers.userId] = memberId
+                        it[ChatMembers.role] = if (memberId == uid) "OWNER" else "MEMBER"
+                    }
+                }
+                id
+            }
+            val dto = dbQuery {
+                val c = Chats.selectAll().where { Chats.id eq groupId }.single()
+                val self = Users.selectAll().where { Users.id eq uid }.single()
+                ChatDto(
+                    id = groupId,
+                    partner = ChatPartnerDto(id = uid, username = "group", displayName = title, avatarUrl = null, premiumUntil = null, numbers = emptyList(), isOnline = false),
+                    lastMessage = null, unreadCount = 0, lastMessageAt = c[Chats.lastMessageAt].toString(),
+                    isGroup = true, title = title, membersCount = ids.size,
+                )
+            }
+            call.respond(HttpStatusCode.Created, dto)
+        }
+
+        get("/api/groups/{id}/members") {
+            val uid = call.requireActiveUser()
+            val id = call.parameters["id"]?.toLongOrNull() ?: badRequest("Некорректный id")
+            val members = dbQuery {
+                val chat = requireChatMember(id, uid)
+                if (!chat[Chats.isGroup]) badRequest("Это не групповой чат")
+                ChatMembers.selectAll().where { ChatMembers.chatId eq id }.mapNotNull { row ->
+                    val user = Users.selectAll().where { Users.id eq row[ChatMembers.userId] }.singleOrNull() ?: return@mapNotNull null
+                    GroupMemberDto(userId = user[Users.id], username = user[Users.username], displayName = user[Users.displayName], role = row[ChatMembers.role], isOnline = hub.isOnline(user[Users.id]))
+                }
+            }
+            call.respond(members)
+        }
+
+        post("/api/groups/{id}/members") {
+            val uid = call.requireActiveUser()
+            val id = call.parameters["id"]?.toLongOrNull() ?: badRequest("Некорректный id")
+            val req = call.receive<AddGroupMemberRequest>()
+            val members = dbQuery {
+                val chat = requireChatMember(id, uid)
+                if (!chat[Chats.isGroup]) badRequest("Это не групповой чат")
+                val actor = ChatMembers.selectAll().where { (ChatMembers.chatId eq id) and (ChatMembers.userId eq uid) }.singleOrNull()
+                    ?: forbidden("Нет доступа")
+                if (actor[ChatMembers.role] !in setOf("OWNER", "ADMIN")) forbidden("Только администратор может добавлять участников")
+                val user = Users.selectAll().where { Users.id eq req.userId }.singleOrNull() ?: notFound("Пользователь не найден")
+                if (user[Users.isBanned]) conflict("Пользователь заблокирован")
+                val exists = ChatMembers.selectAll().where { (ChatMembers.chatId eq id) and (ChatMembers.userId eq req.userId) }.any()
+                if (!exists) {
+                    val count = ChatMembers.selectAll().where { ChatMembers.chatId eq id }.count()
+                    if (count >= 100) conflict("Достигнут лимит участников")
+                    ChatMembers.insert {
+                        it[ChatMembers.chatId] = id
+                        it[ChatMembers.userId] = req.userId
+                        it[ChatMembers.role] = "MEMBER"
+                    }
+                }
+                ChatMembers.selectAll().where { ChatMembers.chatId eq id }.map { it[ChatMembers.userId] }
+            }
+            members.forEach { hub.sendTo(it, WsEvent(type = "chat_updated", chatId = id)) }
+            call.respond(OkBody(message = "Участник добавлен"))
         }
 
         get("/api/chats/{id}/messages") {
