@@ -155,7 +155,7 @@ fun ChatsScreen(
                     if (!unreadOnly) HorizontalDivider(color = GoldPrimary, thickness = 2.dp)
                 }
                 Column(Modifier.clickable { unreadOnly = true }.padding(vertical = 5.dp)) {
-                    Text("Непрочитанные " + chats.count { it.unreadCount > 0 }, color = if (unreadOnly) GoldPrimary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (unreadOnly) FontWeight.SemiBold else FontWeight.Normal)
+                    Text("Непрочитанные (" + chats.count { it.unreadCount > 0 } + ")", color = if (unreadOnly) GoldPrimary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (unreadOnly) FontWeight.SemiBold else FontWeight.Normal)
                     if (unreadOnly) HorizontalDivider(color = GoldPrimary, thickness = 2.dp)
                 }
             }
@@ -191,7 +191,7 @@ fun ChatsScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .clickable { onOpenChat(chat.id, title) }
-                                    .padding(horizontal = 6.dp, vertical = if (compactMode) 7.dp else 11.dp),
+                                    .padding(horizontal = 16.dp, vertical = if (compactMode) 6.dp else 9.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(13.dp),
                             ) {
@@ -224,7 +224,7 @@ fun ChatsScreen(
                                     }
                                 }
                             }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.6.dp)
+                            HorizontalDivider(Modifier.padding(start = 70.dp), color = MaterialTheme.colorScheme.outline, thickness = 0.6.dp)
                         }
                     }
                     if (visibleChats.isEmpty()) {
