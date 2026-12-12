@@ -79,10 +79,7 @@ class AuthBotService(
             "/number" -> sendRegionPicker(chatId)
             "/code" -> issueAndSendCode(chatId, tgUserId)
             "/status" -> sendStatus(chatId, tgUserId)
-            else -> send(
-                chatId,
-                "Команды BLACKGRAM:\n/number — получить виртуальный номер\n/code — получить одноразовый код\n/status — статус привязки",
-            )
+            else -> sendWelcome(chatId)
         }
     }
 
@@ -172,7 +169,10 @@ class AuthBotService(
             }
             "<code>$num</code>"
         }
-        send(chatId, result)
+        val keyboard = if (result.startsWith("<code>")) {
+            api.inlineKeyboard(listOf(listOf("Получить код" to "auth:code")))
+        } else null
+        send(chatId, result, keyboard)
     }
 
     private suspend fun issueAndSendCode(chatId: Long, tgUserId: Long) {
