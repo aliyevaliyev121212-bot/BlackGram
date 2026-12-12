@@ -80,7 +80,7 @@ fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) 
 
             if (regions.isNotEmpty()) {
                 SectionCard {
-                    Text("Выберите регион", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Доступные регионы", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)\n                    Text("${regions.count { it.enabled }} из ${regions.size} регионов доступны для выдачи", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     regions.forEach { region ->
                         FilterChip(
                             selected = selectedCode == region.code,
