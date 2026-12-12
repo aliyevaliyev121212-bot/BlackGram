@@ -110,6 +110,10 @@ fun ChatsScreen(
     var searchQuery by remember { mutableStateOf("") }
     var unreadOnly by remember { mutableStateOf(false) }
     var typingPartners by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var createGroupOpen by remember { mutableStateOf(false) }
+    var groupTitle by remember { mutableStateOf("") }
+    var groupUsernames by remember { mutableStateOf("") }
+    var creatingGroup by remember { mutableStateOf(false) }
 
     suspend fun load() {
         loading = true
@@ -199,6 +203,7 @@ fun ChatsScreen(
                     Text("Непрочитанные (" + chats.count { it.unreadCount > 0 } + ")", color = if (unreadOnly) GoldPrimary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (unreadOnly) FontWeight.SemiBold else FontWeight.Normal)
                     if (unreadOnly) HorizontalDivider(color = GoldPrimary, thickness = 2.dp)
                 }
+                TextButton(onClick = { createGroupOpen = true }) { Text("Создать группу") }
             }
             StatusBanner(error, isError = true)
             if (error != null && chats.isEmpty()) {
@@ -310,6 +315,40 @@ fun ChatsScreen(
                 }
             }
         }
+    }
+    if (createGroupOpen) {
+        AlertDialog(
+            onDismissRequest = { if (!creatingGroup) createGroupOpen = false },
+            title = { Text("Новая группа") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(value = groupTitle, onValueChange = { groupTitle = it.take(64) }, label = { Text("Название группы") }, singleLine = true)
+                    OutlinedTextField(value = groupUsernames, onValueChange = { groupUsernames = it }, label = { Text("Участники: username через запятую") }, placeholder = { Text("@user1, @user2") })
+                    Text("Укажи минимум одного участника кроме себя.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !creatingGroup && groupTitle.isNotBlank() && groupUsernames.isNotBlank(), onClick = {
+                    val names = groupUsernames.split(",").map { it.trim().removePrefix("@") }.filter { it.isNotBlank() }.distinct()
+                    creatingGroup = true
+                    scope.launch {
+                        ApiClient.createGroup(groupTitle.trim(), names).fold(
+                            onSuccess = { created ->
+                                val createdTitle = created.title ?: groupTitle
+                                createGroupOpen = false
+                                groupTitle = ""
+                                groupUsernames = ""
+                                load()
+                                onOpenChat(created.id, createdTitle)
+                            },
+                            onFailure = { error = it.userMessage() },
+                        )
+                        creatingGroup = false
+                    }
+                }) { Text(if (creatingGroup) "Создание…" else "Создать") }
+            },
+            dismissButton = { TextButton(onClick = { createGroupOpen = false }) { Text("Отмена") } },
+        )
     }
 }
 
