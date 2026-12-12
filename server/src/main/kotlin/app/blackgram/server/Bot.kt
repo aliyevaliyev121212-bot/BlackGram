@@ -233,6 +233,9 @@ class BotService(
     suspend fun announce(r: ReleaseInfo) {
         try {
             val channel = cfg.botChannel
+            if (channel == null) {
+                log.warn("BOT_CHANNEL не задан: APK хранится только на диске экземпляра Render и может стать недоступным после перезапуска. Настройте приватный канал и добавьте бота администратором.")
+            }
             if (channel != null) {
                 withContext(Dispatchers.IO) {
                     if (!releases.verify(r)) error("Файл релиза не прошёл проверку целостности")
