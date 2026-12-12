@@ -189,3 +189,7 @@ import kotlinx.serialization.Serializable
     val versionName: String, val versionCode: Int, val sizeBytes: Long, val sha256: String,
     val certSha256: String? = null, val notes: String = "", val createdAt: String = "",
 )
+
+@kotlinx.serialization.Serializable data class NeroWalletDto(val balance: Long)
+@kotlinx.serialization.Serializable data class NeroCoinEntryDto(val id: Long, val delta: Long, val reason: String, val createdAt: String)
+@kotlinx.serialization.Serializable data class GrantNeroCoinsRequest(val username: String, val amount: Long)
