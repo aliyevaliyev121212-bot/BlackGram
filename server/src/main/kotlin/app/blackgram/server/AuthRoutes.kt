@@ -26,6 +26,7 @@ fun Route.authRoutes(
 ) {
     val authLimiter = RateLimiter(maxHits = 12, windowMs = 60_000)
     val otpLimiter = RateLimiter(maxHits = 6, windowMs = 60_000)
+    val userSearchLimiter = RateLimiter(maxHits = 30, windowMs = 60_000)
 
     route("/api/auth") {
         post("/register") {
@@ -352,7 +353,11 @@ fun Route.authRoutes(
 
         get("/api/users/search") {
             val uid = call.requireActiveUser()
+            if (!userSearchLimiter.allow("user-search:" + call.request.origin.remoteHost)) {
+                throw ApiException(HttpStatusCode.TooManyRequests, "Слишком много поисковых запросов, подождите минуту")
+            }
             val q = call.request.queryParameters["q"].orEmpty().trim()
+            if (q.length !in 2..64) badRequest("Для поиска введи от 2 до 64 символов")
             val phone = PhoneNumbers.normalize(q)
             val list = dbQuery {
                 val users = Users.selectAll().orderBy(Users.id, SortOrder.DESC).limit(100).toList()
