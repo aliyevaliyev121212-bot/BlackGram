@@ -1,4 +1,5 @@
 name: Telegram upstream baseline build
+# Re-run after correcting the MTProto source path
 
 on:
   workflow_dispatch:
