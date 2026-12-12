@@ -112,10 +112,8 @@ fun ChatsScreen(
         topBar = {
             BlackgramTopBar(
                 title = "NeroGram",
+                onMenu = onOpenMenu,
                 trailing = {
-                    IconButton(onClick = onOpenMenu) {
-                        Icon(Icons.Filled.Menu, contentDescription = "Меню")
-                    }
                     IconButton(onClick = { searchOpen = !searchOpen; searchQuery = "" }) {
                         Icon(if (searchOpen) Icons.Filled.Close else Icons.Filled.Search, contentDescription = "Поиск по чатам")
                     }

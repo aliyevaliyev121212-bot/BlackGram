@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,13 +69,16 @@ suspend fun readPickedFile(context: Context, uri: Uri): PickedUploadFile = withC
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BlackgramTopBar(title: String, onBack: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
+fun BlackgramTopBar(title: String, onBack: (() -> Unit)? = null, onMenu: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
     TopAppBar(
         title = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Image(painter = painterResource(R.drawable.nerogram_mascot), contentDescription = "NeroGram", modifier = Modifier.size(32.dp), contentScale = ContentScale.Fit); Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold) } },
         navigationIcon = {
-            if (onBack != null) {
-                IconButton(onClick = onBack) {
+            when {
+                onBack != null -> IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                }
+                onMenu != null -> IconButton(onClick = onMenu) {
+                    Icon(Icons.Filled.Menu, contentDescription = "Открыть меню")
                 }
             }
         },

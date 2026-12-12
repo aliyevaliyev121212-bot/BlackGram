@@ -1,5 +1,7 @@
 package app.blackgram.ui
 
+import android.app.Activity
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +36,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -70,7 +75,17 @@ sealed interface AppRoute {
 @Composable
 fun RootScreen(vm: SessionViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
+    val view = LocalView.current
     BlackgramTheme(darkTheme = vm.darkTheme) {
+        SideEffect {
+            val activity = view.context as? Activity
+            activity?.window?.let { window ->
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !vm.darkTheme
+                    isAppearanceLightNavigationBars = !vm.darkTheme
+                }
+            }
+        }
         when (val s = state) {
             SessionState.Loading -> SplashScreen()
             SessionState.LoggedOut -> AuthScreen(vm)
