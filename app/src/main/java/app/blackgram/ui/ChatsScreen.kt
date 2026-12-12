@@ -128,7 +128,16 @@ fun ChatsScreen(
     }
     LaunchedEffect(Unit) {
         ApiClient.wsEvents.collect { ev ->
-            if (ev.type == "message" || ev.type == "status") load()
+            when (ev.type) {
+                "message", "status" -> load()
+                "presence" -> {
+                    val id = ev.userId ?: return@collect
+                    val online = ev.isOnline ?: false
+                    chats = chats.map { chat ->
+                        if (chat.partner.id == id) chat.copy(partner = chat.partner.copy(isOnline = online)) else chat
+                    }
+                }
+            }
         }
     }
 
@@ -386,6 +395,11 @@ fun ChatDetailScreen(
 
     LaunchedEffect(chatId) {
         ApiClient.wsEvents.collect { ev ->
+            if (ev.type == "presence") {
+                val id = ev.userId
+                if (id != null && chatPartner?.id == id) chatPartner = chatPartner?.copy(isOnline = ev.isOnline ?: false)
+                return@collect
+            }
             if (ev.chatId != chatId) return@collect
             when (ev.type) {
                 "message" -> {
@@ -482,7 +496,7 @@ fun ChatDetailScreen(
     Scaffold(
         topBar = {
             BlackgramTopBar(
-                title = title,
+                title = if (chatPartner?.isOnline == true) "$title · в сети" else title,
                 onBack = onBack,
                 avatarName = chatPartner?.displayName?.ifBlank { chatPartner?.username ?: title } ?: title,
                 avatarUrl = chatPartner?.avatarUrl,
