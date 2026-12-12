@@ -61,7 +61,7 @@ fun Route.contestRoutes() {
     if (contest[Contests.status] != "OPEN") conflict("Регистрация на конкурс закрыта")
     val exists = ContestEntries.selectAll().where { (ContestEntries.contestId eq id) and (ContestEntries.userId eq uid) }.any()
     if (exists) conflict("Ты уже участвуешь в этом конкурсе")
-    ContestEntries.insert { it[contestId] = id; it[userId] = uid; it[joinedAt] = Instant.now() }
+    ContestEntries.insert { it[ContestEntries.contestId] = id; it[ContestEntries.userId] = uid; it[ContestEntries.joinedAt] = Instant.now() }
    }
    call.respond(HttpStatusCode.Created, OkBody(message = "Ты участвуешь в конкурсе"))
   }
@@ -73,7 +73,7 @@ fun Route.contestRoutes() {
     if (req.description.length > 1000) badRequest("Описание: максимум 1000 символов")
     if (req.prize.isBlank() || req.prize.length > 200) badRequest("Приз: 1–200 символов")
     val id = dbQuery {
-     Contests.insert { it[title] = req.title.trim(); it[description] = req.description.trim(); it[prize] = req.prize.trim(); it[createdBy] = owner; it[createdAt] = Instant.now() }[Contests.id].also { audit(owner, "contest_create", "id=" + it + " prize=" + req.prize.trim()) }
+     Contests.insert { it[Contests.title] = req.title.trim(); it[Contests.description] = req.description.trim(); it[Contests.prize] = req.prize.trim(); it[Contests.createdBy] = owner; it[Contests.createdAt] = Instant.now() }[Contests.id].also { audit(owner, "contest_create", "id=" + it + " prize=" + req.prize.trim()) }
     }
     call.respond(HttpStatusCode.Created, OkBody(message = "Конкурс #" + id + " создан"))
    }
@@ -88,7 +88,7 @@ fun Route.contestRoutes() {
      val uid = user[Users.id]
      val entered = ContestEntries.selectAll().where { (ContestEntries.contestId eq id) and (ContestEntries.userId eq uid) }.any()
      if (!entered) badRequest("Этот пользователь не участвует в конкурсе")
-     Contests.update({ Contests.id eq id }) { it[status] = "FINISHED"; it[winnerUserId] = uid; it[finishedAt] = Instant.now() }
+     Contests.update({ Contests.id eq id }) { it[Contests.status] = "FINISHED"; it[Contests.winnerUserId] = uid; it[Contests.finishedAt] = Instant.now() }
      audit(owner, "contest_winner", "contest=" + id + " winner=" + req.username)
     }
     call.respond(OkBody(message = "Победитель конкурса #" + id + ": " + req.username))
