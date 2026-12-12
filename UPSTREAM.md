@@ -1,28 +1,14 @@
-# BlackGram — upstream source
+# NeroGram — upstream and project notes
 
-BlackGram is based on the **official Telegram for Android** source repository:
+NeroGram is an independent Android messenger project. Its current Android client is implemented with Kotlin and Jetpack Compose, with a Kotlin/Ktor backend and PostgreSQL database.
 
-- Upstream: https://github.com/DrKLO/Telegram
-- Canonical repository: https://github.com/TelegramMessenger/Telegram-Android
-- Default branch: `master`
+## Current identity
+- Application display name: NeroGram
+- Android namespace and application ID remain unchanged for compatibility with existing installs.
+- Backend service and repository slugs retain their historical BlackGram names; these are deployment identifiers, not user-facing branding.
+- NeroGram is an independent service. It is not Telegram and does not synchronize chats with Telegram.
 
-## BlackGram branding
-
-- Application name: BlackGram
-- Android application ID: `com.blackgram.messenger`
-- Author label: BlackGram
-- App icon: original BlackGram artwork (not Telegram's standard logo)
-
-## Important build requirements
-
-The upstream README currently requires Android Studio 2025.1.4, Android SDK 36, and Android NDK 27.2.12479018. It also requires the developer's own Telegram API ID/hash, Firebase configuration, and signing configuration for a distributable build.
-
-Keep API credentials, Firebase private configuration, and signing passwords out of source control. Configure secrets in GitHub Actions only when the build workflow is ready.
-
-## Licensing and identity
-
-Telegram's upstream README asks derivative app developers to publish their modified source code, obtain their own API ID, make clear that the app is unofficial, and not use Telegram's standard logo as the app logo. BlackGram must be clearly identified as an unofficial independent client.
-
-## Current repository status
-
-This repository is **not yet a buildable Android project**. The official upstream source has not yet been imported, and no BlackGram APK has been built. The next engineering step is to import the official upstream repository (including submodules), then make and test the minimal branding changes before adding an automated APK build.
+## Important product boundaries
+- Internal virtual numbers are NeroGram account identifiers, not SIM cards; they cannot receive ordinary SMS or calls.
+- Authentication and account features depend on the configured NeroGram backend and Telegram authentication bot.
+- Features not implemented or verified in the current release must not be described as production-ready.
