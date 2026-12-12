@@ -553,7 +553,7 @@ fun ChatDetailScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().background(Color(0xFFE7EBF0)).padding(padding).imePadding()) {
+        Column(Modifier.fillMaxSize().background(Color(0xFFE6EBF0)).padding(padding).imePadding()) {
             if (partnerTyping) {
                 Text(
                     "печатает…",
@@ -643,14 +643,14 @@ fun ChatDetailScreen(
                                 .widthIn(max = 290.dp)
                                 .clip(
                                     if (isMine) RoundedCornerShape(
-                                        topStart = 18.dp,
-                                        topEnd = 18.dp,
+                                        topStart = 12.dp,
+                                        topEnd = 12.dp,
                                         bottomEnd = 4.dp,
-                                        bottomStart = 18.dp,
+                                        bottomStart = 12.dp,
                                     ) else RoundedCornerShape(
-                                        topStart = 18.dp,
-                                        topEnd = 18.dp,
-                                        bottomEnd = 18.dp,
+                                        topStart = 12.dp,
+                                        topEnd = 12.dp,
+                                        bottomEnd = 12.dp,
                                         bottomStart = 4.dp,
                                     )
                                 )
