@@ -99,6 +99,11 @@ fun AuthScreen(vm: SessionViewModel) {
                 contentScale = ContentScale.Fit,
             )
             Text("NEROGRAM", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
+            Text(
+                "Общайтесь, находите друзей и собирайте коллекции",
+                style = MaterialTheme.typography.bodySmall,
+                color = TextSecondary,
+            )
         }
 
         TabRow(selectedTabIndex = modeTab) {
