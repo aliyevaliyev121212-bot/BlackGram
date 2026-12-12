@@ -68,6 +68,20 @@ private val OWNER_SECTIONS = listOf("Экономика", "Каталог", "Р�
 fun OwnerScreen() {
     var section by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
+        SectionCard {
+            Text("Центр управления NEROGRAM", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(
+                "Настройки платформы, пользователи, каталог и безопасность",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "Раздел: ${OWNER_SECTIONS[section]}",
+                style = MaterialTheme.typography.labelLarge,
+                color = GoldPrimary,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
         ScrollableTabRow(selectedTabIndex = section, edgePadding = 8.dp) {
             OWNER_SECTIONS.forEachIndexed { i, title ->
                 Tab(selected = section == i, onClick = { section = i }, text = { Text(title) })
