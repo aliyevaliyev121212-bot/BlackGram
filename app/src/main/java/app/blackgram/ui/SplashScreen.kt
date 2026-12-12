@@ -13,8 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import app.blackgram.R
@@ -35,7 +33,7 @@ fun SplashScreen() {
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Image(painter = painterResource(R.drawable.nerogram_mascot), contentDescription = "NEROGRAM", modifier = Modifier.size(104.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+            Image(painter = painterResource(R.drawable.nerogram_mascot), contentDescription = "NEROGRAM", modifier = Modifier.size(132.dp), contentScale = ContentScale.Fit)
             Text("NEROGRAM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
             Text("Мессенджер и цифровая экосистема", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
