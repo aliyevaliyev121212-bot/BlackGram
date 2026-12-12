@@ -57,7 +57,10 @@ class ChatHub {
     }
 
     fun unregister(userId: Long, session: WebSocketSession) {
-        sessions[userId]?.remove(session)
+        sessions.computeIfPresent(userId) { _, active ->
+            active.remove(session)
+            active.takeIf { it.isNotEmpty() }
+        }
     }
 
     fun isOnline(userId: Long): Boolean = sessions[userId]?.isNotEmpty() == true
@@ -97,6 +100,7 @@ private fun Transaction.requireChatMember(chatId: Long, userId: Long): org.jetbr
 
 fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
     val wsJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    val wsEventLimiter = RateLimiter(maxHits = 120, windowMs = 60_000)
 
     authenticate("auth") {
         get("/api/chats") {
@@ -368,6 +372,10 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
             send(Frame.Text(wsJson.encodeToString(WsEvent(type = "connected", userId = uid))))
             for (frame in incoming) {
                 if (frame is Frame.Text) {
+                    if (!wsEventLimiter.allow("ws:$uid")) {
+                        close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "Too many events"))
+                        break
+                    }
                     val ev = runCatching { wsJson.decodeFromString<WsClientEvent>(frame.readText()) }.getOrNull() ?: continue
                     val cid = ev.chatId ?: continue
                     when (ev.type) {
