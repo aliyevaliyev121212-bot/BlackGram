@@ -416,7 +416,10 @@ fun ChatDetailScreen(
             when (ev.type) {
                 "message" -> {
                     val m = ev.message ?: return@collect
-                    if (messages.none { it.id == m.id }) {
+                    val existingIndex = messages.indexOfFirst { it.id == m.id }
+                    if (existingIndex >= 0) {
+                        messages = messages.map { if (it.id == m.id) m else it }
+                    } else {
                         val layout = listState.layoutInfo
                         val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
                         shouldAutoScroll = layout.totalItemsCount == 0 || lastVisible >= layout.totalItemsCount - 2
