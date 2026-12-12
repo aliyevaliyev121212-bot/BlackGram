@@ -87,16 +87,23 @@ fun ProfileScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SectionCard {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 64.dp)
-                Column(Modifier.weight(1f)) {
-                    Text(user.displayName.ifBlank { user.username }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Text("@${user.username} · ${user.role}", color = GoldPrimary, style = MaterialTheme.typography.bodySmall)
-                    Text("Регистрация: ${user.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 92.dp)
+                Text(user.displayName.ifBlank { user.username }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("@${user.username}", color = GoldPrimary, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    (if (user.premiumUntil != null) "Premium" else "NeroGram") + " · ${user.role}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text("В NeroGram с ${user.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             OutlinedButton(enabled = !busy, onClick = { avatarPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
-                Text("Сменить аватар")
+                Text("Изменить фото профиля")
             }
         }
 
