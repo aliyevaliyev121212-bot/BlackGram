@@ -8,6 +8,7 @@ on:
       - '.github/workflows/telegram-upstream-baseline.yml'
       - '.gitmodules'
       - 'upstream/Telegram'
+      - 'scripts/apply-nerogram-branding.sh'
 
 permissions:
   contents: read
