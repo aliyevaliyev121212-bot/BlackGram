@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
@@ -132,14 +131,11 @@ fun ChatsScreen(
                     IconButton(onClick = { searchOpen = !searchOpen; searchQuery = "" }) {
                         Icon(if (searchOpen) Icons.Filled.Close else Icons.Filled.Search, contentDescription = "Поиск по чатам")
                     }
-                    IconButton(onClick = onOpenSearch) {
-                        Icon(Icons.Filled.PersonSearch, contentDescription = "Найти пользователя")
-                    }
                 },
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(padding).padding(horizontal = 10.dp)) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(padding)) {
             if (searchOpen) {
                 OutlinedTextField(
                     value = searchQuery,
