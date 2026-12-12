@@ -69,9 +69,9 @@ suspend fun readPickedFile(context: Context, uri: Uri): PickedUploadFile = withC
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BlackgramTopBar(title: String, onBack: (() -> Unit)? = null, onMenu: (() -> Unit)? = null, trailing: @Composable () -> Unit = {}) {
+fun BlackgramTopBar(title: String, onBack: (() -> Unit)? = null, onMenu: (() -> Unit)? = null, showBrandIcon: Boolean = false, trailing: @Composable () -> Unit = {}) {
     TopAppBar(
-        title = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Image(painter = painterResource(R.drawable.nerogram_mascot), contentDescription = "NeroGram", modifier = Modifier.size(32.dp), contentScale = ContentScale.Fit); Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold) } },
+        title = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { if (showBrandIcon) Image(painter = painterResource(R.drawable.nerogram_mascot), contentDescription = "NeroGram", modifier = Modifier.size(32.dp), contentScale = ContentScale.Fit); Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold) } },
         navigationIcon = {
             when {
                 onBack != null -> IconButton(onClick = onBack) {

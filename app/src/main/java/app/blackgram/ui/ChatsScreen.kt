@@ -47,6 +47,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -113,6 +116,7 @@ fun ChatsScreen(
             BlackgramTopBar(
                 title = "NeroGram",
                 onMenu = onOpenMenu,
+                showBrandIcon = true,
                 trailing = {
                     IconButton(onClick = { searchOpen = !searchOpen; searchQuery = "" }) {
                         Icon(if (searchOpen) Icons.Filled.Close else Icons.Filled.Search, contentDescription = "Поиск по чатам")
@@ -474,12 +478,21 @@ fun ChatDetailScreen(
                 IconButton(enabled = !uploading && !sending, onClick = { mediaLauncher.launch("*/*") }) {
                     Icon(Icons.Filled.AttachFile, contentDescription = "Вложение")
                 }
-                OutlinedTextField(
+                TextField(
                     value = text,
                     onValueChange = { text = it },
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(if (uploading) "Загрузка файла…" else if (sending) "Отправка…" else "Сообщение…") },
                     maxLines = 4,
+                    shape = RoundedCornerShape(24.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                    ),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { sendText() }),
                 )
