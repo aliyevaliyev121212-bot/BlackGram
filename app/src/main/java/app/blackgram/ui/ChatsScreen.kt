@@ -40,6 +40,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -117,6 +118,11 @@ fun ChatsScreen(
     }
 
     Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = onOpenSearch, containerColor = GoldPrimary) {
+                Text("✎", color = Color.White, style = MaterialTheme.typography.headlineSmall)
+            }
+        },
         topBar = {
             BlackgramTopBar(
                 title = "NeroGram",
@@ -144,11 +150,18 @@ fun ChatsScreen(
                 )
             }
             Row(
-                Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp, bottom = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                FilterChip(selected = !unreadOnly, onClick = { unreadOnly = false }, label = { Text("Все") })
-                FilterChip(selected = unreadOnly, onClick = { unreadOnly = true }, label = { Text("Непрочитанные (${chats.count { it.unreadCount > 0 }})") })
+                Column(Modifier.clickable { unreadOnly = false }.padding(vertical = 5.dp)) {
+                    Text("Все чаты", color = if (!unreadOnly) GoldPrimary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (!unreadOnly) FontWeight.SemiBold else FontWeight.Normal)
+                    if (!unreadOnly) HorizontalDivider(color = GoldPrimary, thickness = 2.dp)
+                }
+                Column(Modifier.clickable { unreadOnly = true }.padding(vertical = 5.dp)) {
+                    Text("Непрочитанные " + chats.count { it.unreadCount > 0 }, color = if (unreadOnly) GoldPrimary else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = if (unreadOnly) FontWeight.SemiBold else FontWeight.Normal)
+                    if (unreadOnly) HorizontalDivider(color = GoldPrimary, thickness = 2.dp)
+                }
             }
             StatusBanner(error, isError = true)
             val visibleChats = chats.filter { chat ->
