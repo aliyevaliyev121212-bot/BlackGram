@@ -15,12 +15,13 @@ import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
 import org.jetbrains.exposed.sql.SortOrder
+import org.jetbrains.exposed.sql.javatime.timestamp
 import java.time.Instant
 
 object NeroWallets : Table("nerogram_wallets") {
     val userId = long("user_id")
     val balance = long("balance").default(0L)
-    val updatedAt = org.jetbrains.exposed.sql.javatime.timestamp("updated_at")
+    val updatedAt = timestamp("updated_at")
     override val primaryKey = PrimaryKey(userId)
 }
 object NeroCoinLedger : Table("nerogram_coin_ledger") {
@@ -28,7 +29,7 @@ object NeroCoinLedger : Table("nerogram_coin_ledger") {
     val userId = long("user_id")
     val delta = long("delta")
     val reason = varchar("reason", 64)
-    val createdAt = org.jetbrains.exposed.sql.javatime.timestamp("created_at")
+    val createdAt = timestamp("created_at")
     override val primaryKey = PrimaryKey(id)
 }
 @Serializable data class GrantNeroCoinsRequest(val username: String, val amount: Long)
@@ -63,7 +64,7 @@ fun Route.neroCoinRoutes() {
                 dbQuery {
                     val target = findUserByName(req.username)[Users.id]
                     ensureNeroWallet(target)
-                    val wallet = NeroWallets.selectAll().where { NeroWallets.userId eq target }.forUpdate().single()
+                    val wallet = NeroWallets.selectAll().where { NeroWallets.userId eq target }.single()
                     val next = Math.addExact(wallet[NeroWallets.balance], req.amount)
                     if (next < 0) conflict("Недостаточно NeroGram Coins")
                     NeroWallets.update({ NeroWallets.userId eq target }) {
