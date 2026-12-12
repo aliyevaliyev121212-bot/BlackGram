@@ -116,32 +116,29 @@ class AuthBotService(
     private suspend fun sendWelcome(chatId: Long) {
         send(
             chatId,
-            "🖤 <b>BLACKGRAM</b>\n\n" +
-                "Один бот для двух функций:\n" +
-                "📲 скачивание приложения и обновления;\n" +
-                "🔐 регистрация, виртуальный номер и коды входа.\n\n" +
-                "⚠️ Мы никогда не запрашиваем пароль или коды входа Telegram.\n" +
-                "При первой регистрации на сервере начисляется приветственный бонус <b>1000 STARS</b>.",
+            "<b>NeroGram</b>",
             api.inlineKeyboard(
                 listOf(
-                    listOf("📲 Скачать BlackGram" to "dl:latest"),
-                    listOf("📜 Все версии APK" to "list"),
-                    listOf("📱 Получить виртуальный номер" to "auth:regions"),
-                    listOf("🔑 Получить код входа" to "auth:code"),
-                    listOf("ℹ️ Мой статус" to "auth:status"),
+                    listOf("Получить номер" to "auth:regions"),
+                    listOf("Скачать APK" to "dl:latest"),
                 ),
             ),
         )
     }
 
     private suspend fun sendRegionPicker(chatId: Long) {
-        send(
-            chatId,
-            "🏴‍☠️ <b>+888 Анонимный</b>\\n\\nСкоро в BLACKGRAM! Мы готовим запуск анонимных номеров.",
-            api.inlineKeyboard(
-                listOf(listOf("🏴‍☠️ +888 Анонимный · Скоро" to "auth:soon")),
-            ),
-        )
+        val regions = dbQuery {
+            Regions.selectAll()
+                .where { (Regions.enabled eq true) and (Regions.priceStars eq 0L) }
+                .orderBy(Regions.code, SortOrder.ASC)
+                .map { it[Regions.code] }
+        }
+        if (regions.isEmpty()) {
+            send(chatId, "Нет доступных номеров.")
+            return
+        }
+        val rows = regions.map { listOf(it to "auth:num:$it") }
+        send(chatId, "Выберите номер:", api.inlineKeyboard(rows))
     }
 
     private suspend fun issueFreeNumber(chatId: Long, tgUserId: Long, regionCode: String) {
@@ -155,7 +152,7 @@ class AuthBotService(
                 (AuthBotNumbers.telegramUserId eq tgUserId) and (AuthBotNumbers.regionCode eq regionCode)
             }.singleOrNull()
             if (existing != null) {
-                return@dbQuery "У вас уже выдан номер в регионе $regionCode:\n<code>${existing[AuthBotNumbers.virtualNumber]}</code>"
+                return@dbQuery "<code>${existing[AuthBotNumbers.virtualNumber]}</code>"
             }
 
             var picked: String? = null
@@ -173,7 +170,7 @@ class AuthBotService(
                 it[AuthBotNumbers.regionCode] = regionCode
                 it[AuthBotNumbers.telegramUserId] = tgUserId
             }
-            "Ваш виртуальный номер BLACKGRAM:\n<code>$num</code>\n\nВведите его в приложении BLACKGRAM и нажмите «Получить код» (или отправьте /code)."
+            "<code>$num</code>"
         }
         send(chatId, result)
     }
@@ -207,10 +204,7 @@ class AuthBotService(
                 it[AuthCodes.purpose] = purpose
                 it[AuthCodes.expiresAt] = now.plusSeconds(300)
             }
-            "🔑 <b>Одноразовый код BLACKGRAM</b> (${if (purpose == "REGISTER") "Регистрация" else "Вход"})\n\n" +
-                "Номер: <code>$number</code>\n" +
-                "Код: <code>$code</code>\n" +
-                "Срок действия: 5 минут (1 использование)."
+            "<code>$code</code>"
         }
         send(chatId, msg)
     }
