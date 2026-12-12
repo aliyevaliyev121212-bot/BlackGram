@@ -1,4 +1,4 @@
-package app.nerogram.server
+package app.blackgram.server
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
