@@ -121,11 +121,8 @@ class BotService(
                 setSubscribed(chatId, true)
                 send(
                     chatId,
-                    "<b>NeroGram</b> — официальная раздача приложения.\n\n" +
-                        "Команды:\n/latest — последняя версия\n/versions — все версии\n" +
-                        "/verify — проверка контрольной суммы\n/stop — отключить уведомления\n/subscribe — включить снова\n\n" +
-                        "Вы подписаны на уведомления о новых версиях.",
-                    api.inlineKeyboard(listOf(listOf("⬇️ Скачать последнюю" to "dl:latest"), listOf("📜 Все версии" to "list"))),
+                    "<b>NeroGram</b>",
+                    api.inlineKeyboard(listOf(listOf("Скачать APK" to "dl:latest"))),
                 )
             }
             "/latest" -> sendRelease(chatId, releases.latest())
