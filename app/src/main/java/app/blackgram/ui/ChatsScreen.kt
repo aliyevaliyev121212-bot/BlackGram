@@ -601,24 +601,33 @@ fun ChatDetailScreen(
                         myInventory.take(10).forEach { item ->
                             OutlinedButton(
                                 modifier = Modifier.fillMaxWidth(),
+                                enabled = !sending,
                                 onClick = {
-                                    showGiftDialog = false
-                                    scope.launch {
-                                        ApiClient.sendMessage(
-                                            chatId,
-                                            SendMessageRequest(
-                                                body = "Отправлен подарок ${item.model.name} #${item.serial}",
-                                                attachmentType = "GIFT",
-                                                giftItemId = item.id,
-                                                clientMsgId = UUID.randomUUID().toString(),
-                                            ),
-                                        ).onSuccess { msg ->
-                                            if (messages.none { it.id == msg.id }) messages = messages + msg
-                                        }.onFailure { error = it.userMessage() }
+                                    if (!sending) {
+                                        sending = true
+                                        error = null
+                                        scope.launch {
+                                            ApiClient.sendMessage(
+                                                chatId,
+                                                SendMessageRequest(
+                                                    body = "Отправлен подарок ${item.model.name} #${item.serial}",
+                                                    attachmentType = "GIFT",
+                                                    giftItemId = item.id,
+                                                    clientMsgId = UUID.randomUUID().toString(),
+                                                ),
+                                            ).fold(
+                                                onSuccess = { msg ->
+                                                    if (messages.none { it.id == msg.id }) messages = messages + msg
+                                                    showGiftDialog = false
+                                                },
+                                                onFailure = { error = it.userMessage() },
+                                            )
+                                            sending = false
+                                        }
                                     }
                                 },
                             ) {
-                                Text("${item.model.name} #${item.serial} (${item.model.rarity})")
+                                Text(if (sending) "Отправка…" else "${item.model.name} #${item.serial} (${item.model.rarity})")
                             }
                         }
                     }
