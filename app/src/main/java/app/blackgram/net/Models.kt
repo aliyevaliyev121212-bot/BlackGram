@@ -146,7 +146,7 @@ import kotlinx.serialization.Serializable
     val isGroup: Boolean = false, val title: String? = null, val membersCount: Int = 2,
 )
 @Serializable data class CreateChatRequest(val target: String)
-@Serializable data class CreateGroupRequest(val title: String, val memberIds: List<Long> = emptyList())
+@Serializable data class CreateGroupRequest(val title: String, val memberIds: List<Long> = emptyList(), val memberUsernames: List<String> = emptyList())
 @Serializable data class AddGroupMemberRequest(val userId: Long)
 @Serializable data class GroupMemberDto(val userId: Long, val username: String, val displayName: String, val role: String, val isOnline: Boolean)
 @Serializable data class SendMessageRequest(
