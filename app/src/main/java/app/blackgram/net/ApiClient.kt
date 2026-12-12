@@ -63,6 +63,7 @@ object ApiClient {
     private val _wsEvents = MutableSharedFlow<WsEvent>(extraBufferCapacity = 64)
     val wsEvents: SharedFlow<WsEvent> = _wsEvents.asSharedFlow()
     private var wsJob: Job? = null
+    @Volatile private var wsSend: (suspend (String) -> Unit)? = null
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
@@ -118,11 +119,16 @@ object ApiClient {
                     http.webSocket(wsUrl, request = {
                         header(HttpHeaders.Authorization, "Bearer $currentToken")
                     }) {
+                        wsSend = { payload -> send(Frame.Text(payload)) }
+                        try {
                         for (frame in incoming) {
                             if (frame is Frame.Text) {
                                 runCatching { jsonCfg.decodeFromString<WsEvent>(frame.readText()) }
                                     .onSuccess { _wsEvents.tryEmit(it) }
                             }
+                        }
+                        } finally {
+                            wsSend = null
                         }
                     }
                 }
@@ -131,9 +137,15 @@ object ApiClient {
         }
     }
 
+    suspend fun sendTyping(chatId: Long) {
+        val sender = wsSend ?: return
+        sender(jsonCfg.encodeToString(WsClientEvent(type = "typing", chatId = chatId)))
+    }
+
     fun disconnectWs() {
         wsJob?.cancel()
         wsJob = null
+        wsSend = null
     }
 
     // ---------- Общее и релизы ----------
