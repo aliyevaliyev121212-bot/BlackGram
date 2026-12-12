@@ -24,7 +24,7 @@ import app.blackgram.ui.theme.BgObsidian
 import app.blackgram.ui.theme.GoldPrimary
 import app.blackgram.ui.theme.TextSecondary
 
-/** Экран 1: Splash Screen BLACKGRAM. */
+/** Экран 1: Splash Screen NEROGRAM. */
 @Composable
 fun SplashScreen() {
     Box(
@@ -32,8 +32,8 @@ fun SplashScreen() {
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Filled.Hexagon, contentDescription = "BLACKGRAM", tint = GoldPrimary, modifier = Modifier.size(72.dp))
-            Text("BLACKGRAM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
+            Icon(Icons.Filled.Hexagon, contentDescription = "NEROGRAM", tint = GoldPrimary, modifier = Modifier.size(72.dp))
+            Text("NEROGRAM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
             Text("Мессенджер и цифровая экосистема", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
             Spacer(Modifier.height(16.dp))
             CircularProgressIndicator(color = GoldPrimary, strokeWidth = 2.5.dp, modifier = Modifier.size(28.dp))
