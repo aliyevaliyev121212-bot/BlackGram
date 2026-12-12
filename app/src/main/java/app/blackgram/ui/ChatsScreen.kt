@@ -604,7 +604,10 @@ fun UserSearchScreen(
                 Button(onClick = { runSearch() }, enabled = query.trim().length in 2..64 && !isSearching) { Text(if (isSearching) "Ищем…" else "Найти") }
             }
             StatusBanner(error, isError = true)
-            if (isSearching) {\n                Text("Поиск пользователей…", color = MaterialTheme.colorScheme.onSurfaceVariant)\n            }\n            if (!searched && error == null && !isSearching) {
+            if (isSearching) {
+                Text("Поиск пользователей…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (!searched && error == null && !isSearching) {
                 Text("Введи минимум 2 символа: username, имя или номер.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (searched && users.isEmpty() && error == null) {
