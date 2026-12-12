@@ -458,7 +458,7 @@ fun ChatDetailScreen(
                                 )
                                 if (isMine) {
                                     val icon = if (m.status == "SENT") Icons.Filled.Done else Icons.Filled.DoneAll
-                                    val tint = if (m.status == "READ") GoldPrimary else TextSecondary
+                                    val tint = if (m.status == "READ") GoldPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                                     Icon(icon, contentDescription = m.status, tint = tint, modifier = Modifier.size(14.dp))
                                 }
                             }
