@@ -2,6 +2,11 @@ name: Telegram upstream baseline build
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/telegram-upstream-baseline.yml'
+      - '.gitmodules'
+      - 'upstream/Telegram'
 
 permissions:
   contents: read
