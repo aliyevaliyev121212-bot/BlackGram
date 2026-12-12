@@ -126,14 +126,17 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
     val scope = rememberCoroutineScope()
     var sessions by remember { mutableStateOf<List<SessionDto>>(emptyList()) }
     var sessionsError by remember { mutableStateOf<String?>(null) }
+    var sessionsLoading by remember { mutableStateOf(false) }
     var showLogoutAllConfirm by remember { mutableStateOf(false) }
     var serverHealth by remember { mutableStateOf("Проверка…") }
 
     suspend fun refreshSessions() {
+        sessionsLoading = true
         ApiClient.sessions().fold(
             onSuccess = { sessions = it; sessionsError = null },
             onFailure = { sessionsError = it.userMessage() },
         )
+        sessionsLoading = false
     }
 
     LaunchedEffect(Unit) {
@@ -204,11 +207,17 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
                 Spacer(Modifier.height(8.dp))
                 Text("Всего сеансов: " + sessions.size, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 StatusBanner(sessionsError, isError = true)
-                Text(
-                    "Обновить список",
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { scope.launch { refreshSessions() } }.padding(vertical = 8.dp),
-                )
+                Row(
+                    Modifier.fillMaxWidth().clickable(enabled = !sessionsLoading) { scope.launch { refreshSessions() } }.padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (sessionsLoading) CircularProgressIndicator(modifier = Modifier.width(16.dp).height(16.dp), strokeWidth = 2.dp)
+                    Text(if (sessionsLoading) "Обновление…" else "Обновить список", color = MaterialTheme.colorScheme.primary)
+                }
+                if (!sessionsLoading && sessionsError == null && sessions.isEmpty()) {
+                    Text("Нет активных сеансов", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 sessions.forEach { session ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
                         Text(session.deviceInfo + if (session.current) " · текущее устройство" else "", style = MaterialTheme.typography.bodyMedium)
