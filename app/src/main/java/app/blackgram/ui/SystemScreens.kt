@@ -134,13 +134,13 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
 
             SectionCard {
                 Text("BLACKGRAM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
-                Text("Настрой приложение под себя", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Доступные параметры интерфейса и приложения", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 HorizontalDivider()
                 Text("Оформление", fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Тёмная тема")
-                        Text("Чёрное оформление BlackGram", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text("Сейчас доступна только встроенная тёмная тема", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     }
                     Text("Включена", color = GoldPrimary, style = MaterialTheme.typography.labelMedium)
                 }
@@ -148,15 +148,15 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
                 Text("Чаты и уведомления", fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Push-уведомления")
-                        Text("Уведомления о новых событиях", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text("Уведомления приложения")
+                        Text("Локальный переключатель; доставка push пока не подключена", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     }
                     Switch(checked = vm.pushAlertsEnabled, onCheckedChange = { vm.updatePushAlertsEnabled(it) })
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Компактный список чатов")
-                        Text("Уменьшенные отступы между диалогами", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text("Применяется к списку диалогов", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     }
                     Switch(checked = vm.compactChatMode, onCheckedChange = { vm.updateCompactChatMode(it) })
                 }
