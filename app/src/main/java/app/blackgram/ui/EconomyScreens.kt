@@ -40,7 +40,7 @@ import app.blackgram.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** Экран 10: BLACKGRAM STARS — баланс, переводы и история транзакций. */
+/** Экран 10: NEROGRAM STARS — баланс, переводы и история транзакций. */
 @Composable
 fun StarsScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -59,7 +59,7 @@ fun StarsScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
 
     LaunchedEffect(Unit) { reload() }
 
-    Scaffold(topBar = { BlackgramTopBar("BLACKGRAM STARS", onBack = onBack) }) { padding ->
+    Scaffold(topBar = { BlackgramTopBar("NEROGRAM STARS", onBack = onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -72,7 +72,7 @@ fun StarsScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
                 Text("Текущий баланс", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                 Text("${user.stars} STARS", style = MaterialTheme.typography.headlineMedium, color = GoldPrimary, fontWeight = FontWeight.Bold)
                 Text(
-                    "Внутренняя валюта BLACKGRAM. Все операции проверяются сервером в атомарных транзакциях PostgreSQL.",
+                    "Внутренняя валюта NEROGRAM. Все операции проверяются сервером в атомарных транзакциях PostgreSQL.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                 )
@@ -152,7 +152,7 @@ fun StarsScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
     }
 }
 
-/** Экран 11: BLACKGRAM Premium — покупка, преимущества, срок действия и история подписок. */
+/** Экран 11: NEROGRAM Premium — покупка, преимущества, срок действия и история подписок. */
 @Composable
 fun PremiumScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -170,7 +170,7 @@ fun PremiumScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
 
     LaunchedEffect(Unit) { reload() }
 
-    Scaffold(topBar = { BlackgramTopBar("BLACKGRAM Premium", onBack = onBack) }) { padding ->
+    Scaffold(topBar = { BlackgramTopBar("NEROGRAM Premium", onBack = onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -192,7 +192,7 @@ fun PremiumScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
 
             plan?.let { p ->
                 SectionCard {
-                    Text("Преимущества BLACKGRAM Premium", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Преимущества NEROGRAM Premium", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     p.benefits.forEach { b ->
                         Text("• $b", style = MaterialTheme.typography.bodyMedium)
                     }
