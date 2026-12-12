@@ -101,7 +101,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
         Triple("Подарки", "◇", AppRoute.Gifts),
         Triple("Коллекции", "▧", AppRoute.Collections),
         Triple("Инвентарь", "▣", AppRoute.Inventory),
-        Triple("Marketplace", "⌑", AppRoute.Marketplace),
+        Triple("Торговая площадка", "⌑", AppRoute.Marketplace),
         Triple("Боты", "◈", AppRoute.BotCatalog),
         Triple("Stars", "★", AppRoute.Stars),
         Triple("Premium", "✦", AppRoute.Premium),
