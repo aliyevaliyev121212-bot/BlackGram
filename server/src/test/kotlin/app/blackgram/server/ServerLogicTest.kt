@@ -130,9 +130,9 @@ class ReleaseLogicTest {
         assertEquals("10 Б", Fmt.size(10))
     }
 
-    @Test fun apkCaptionContainsOnlyAppName() {
+    @Test fun apkCaptionIsEmpty() {
         val r = ReleaseInfo(1, "0.1.5", 5, "NeroGram.apk", 25_000_000, "a".repeat(64), "b".repeat(64), "release notes", null, java.time.Instant.now())
-        assertEquals("NeroGram", releaseCaption(r))
+        assertEquals("", releaseCaption(r))
     }
 
     @Test fun callbackParsing() {
