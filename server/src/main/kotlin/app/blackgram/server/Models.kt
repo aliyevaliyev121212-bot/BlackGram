@@ -160,7 +160,7 @@ class Urls(private val base: String) {
 // ---------- Chats & Media & Notifications ----------
 @Serializable data class ChatPartnerDto(
     val id: Long, val username: String, val displayName: String, val avatarUrl: String?,
-    val premiumUntil: String?, val numbers: List<String>,
+    val premiumUntil: String?, val numbers: List<String>, val isOnline: Boolean = false,
 )
 @Serializable data class MessageDto(
     val id: Long, val chatId: Long, val senderId: Long, val senderUsername: String,
