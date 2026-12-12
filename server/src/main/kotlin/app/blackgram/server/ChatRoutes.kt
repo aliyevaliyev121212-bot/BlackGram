@@ -210,9 +210,15 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
             val req = call.receive<CreateGroupRequest>()
             val title = req.title.trim()
             if (title.length !in 1..64) badRequest("Название группы должно содержать от 1 до 64 символов")
-            val ids = (req.memberIds + uid).distinct()
-            if (ids.size !in 2..100) badRequest("В группе должно быть от 2 до 100 участников")
+            if (req.memberIds.size + req.memberUsernames.size > 99) badRequest("Слишком много участников")
             val groupId = dbQuery {
+                val usernameIds = req.memberUsernames.map { name ->
+                    val clean = name.trim().removePrefix("@").lowercase()
+                    if (!Validation.username(clean)) badRequest("Некорректный username: $name")
+                    findUserByName(clean)[Users.id]
+                }
+                val ids = (req.memberIds + usernameIds + uid).distinct()
+                if (ids.size !in 2..100) badRequest("В группе должно быть от 2 до 100 участников")
                 val valid = Users.selectAll().where { Users.id inList ids }.map { it[Users.id] }.toSet()
                 if (valid.size != ids.size) notFound("Один или несколько пользователей не найдены")
                 if (Users.selectAll().where { Users.id inList ids }.any { it[Users.isBanned] }) conflict("В группе не может быть заблокированный пользователь")
@@ -229,8 +235,10 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
                         it[ChatMembers.role] = if (memberId == uid) "OWNER" else "MEMBER"
                     }
                 }
-                id
+                id to ids.size
             }
+            val groupId = groupId.first
+            val membersCount = groupId.second
             val dto = dbQuery {
                 val c = Chats.selectAll().where { Chats.id eq groupId }.single()
                 val self = Users.selectAll().where { Users.id eq uid }.single()
@@ -238,7 +246,7 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
                     id = groupId,
                     partner = ChatPartnerDto(id = uid, username = "group", displayName = title, avatarUrl = null, premiumUntil = null, numbers = emptyList(), isOnline = false),
                     lastMessage = null, unreadCount = 0, lastMessageAt = c[Chats.lastMessageAt].toString(),
-                    isGroup = true, title = title, membersCount = ids.size,
+                    isGroup = true, title = title, membersCount = membersCount,
                 )
             }
             call.respond(HttpStatusCode.Created, dto)
