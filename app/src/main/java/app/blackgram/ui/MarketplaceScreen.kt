@@ -46,7 +46,7 @@ import app.blackgram.ui.theme.TextSecondary
 import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 
-/** Экран 15: BLACKGRAM Marketplace — поиск, фильтры, безопасная покупка, жалобы и история сделок. */
+/** Экран 15: NEROGRAM Marketplace — поиск, фильтры, безопасная покупка, жалобы и история сделок. */
 @Composable
 fun MarketplaceScreen(vm: SessionViewModel, user: UserDto) {
     val scope = rememberCoroutineScope()
@@ -78,7 +78,7 @@ fun MarketplaceScreen(vm: SessionViewModel, user: UserDto) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("BLACKGRAM Marketplace", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("NEROGRAM Marketplace", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Ваш баланс: ${user.stars} STARS", color = GoldPrimary, fontWeight = FontWeight.SemiBold)
 
         TabRow(selectedTabIndex = tab) {
