@@ -134,6 +134,23 @@ fun HomeScreen(
             }
         }
 
+        SectionCard {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("НОМЕРА", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("${user.numbers.size}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("НЕПРОЧИТАННЫЕ", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("${vm.unreadNotifications}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("ПОСЛЕДНИЕ ЧАТЫ", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("${recentChats.size}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                }
+            }
+        }
+
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("СЕРВИСЫ NEROGRAM", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             Text("Экосистема", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
