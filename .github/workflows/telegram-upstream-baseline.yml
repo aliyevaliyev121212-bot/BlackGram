@@ -78,6 +78,10 @@ jobs:
             echo "No NeroGram Telegram API secrets configured; building upstream baseline only."
           fi
 
+      - name: Apply NeroGram app branding
+        working-directory: upstream/Telegram
+        run: bash ../../scripts/apply-nerogram-branding.sh
+
       - name: Build Telegram Android APK
         working-directory: upstream/Telegram
         env:
