@@ -289,6 +289,8 @@ fun ChatDetailScreen(
     var messages by remember { mutableStateOf<List<MessageDto>>(emptyList()) }
     var loadingMessages by remember { mutableStateOf(true) }
     var chatPartner by remember { mutableStateOf<ChatPartnerDto?>(null) }
+    var partnerProfile by remember { mutableStateOf<PublicUserDto?>(null) }
+    var loadingPartnerProfile by remember { mutableStateOf(false) }
     var hasOlderMessages by remember { mutableStateOf(false) }
     var loadingOlderMessages by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
@@ -444,6 +446,19 @@ fun ChatDetailScreen(
                 avatarName = chatPartner?.displayName?.ifBlank { chatPartner?.username ?: title } ?: title,
                 avatarUrl = chatPartner?.avatarUrl,
                 avatarPremium = chatPartner?.premiumUntil != null,
+                onAvatarClick = {
+                    val partnerId = chatPartner?.id
+                    if (partnerId != null && !loadingPartnerProfile) {
+                        loadingPartnerProfile = true
+                        scope.launch {
+                            ApiClient.getPublicUser(partnerId).fold(
+                                onSuccess = { partnerProfile = it },
+                                onFailure = { error = it.userMessage() },
+                            )
+                            loadingPartnerProfile = false
+                        }
+                    }
+                },
                 trailing = {
                     IconButton(
                         enabled = !inventoryLoading && !sending,
@@ -643,6 +658,29 @@ fun ChatDetailScreen(
                 }
             }
         }
+    }
+
+    partnerProfile?.let { profile ->
+        AlertDialog(
+            onDismissRequest = { partnerProfile = null },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    UserAvatar(profile.displayName.ifBlank { profile.username }, profile.avatarUrl, profile.premiumUntil != null, size = 44.dp)
+                    Column {
+                        Text(profile.displayName.ifBlank { profile.username }, fontWeight = FontWeight.SemiBold)
+                        Text("@${profile.username}", color = GoldPrimary, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    if (profile.bio.isNotBlank()) Text(profile.bio)
+                    if (profile.numbers.isNotEmpty()) Text("Номера: ${profile.numbers.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                    Text("Подарков: ${profile.giftsCount} · В системе с ${profile.createdAt.take(10)}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { TextButton(onClick = { partnerProfile = null }) { Text("Закрыть") } },
+        )
     }
 
     if (showGiftDialog) {
