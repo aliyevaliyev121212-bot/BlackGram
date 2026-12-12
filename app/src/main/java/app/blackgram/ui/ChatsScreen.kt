@@ -83,7 +83,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Экран 6: Список чатов BLACKGRAM с WebSocket-обновлением в реальном времени. */
+/** Экран 6: Список чатов NEROGRAM с WebSocket-обновлением в реальном времени. */
 @Composable
 fun ChatsScreen(
     onOpenChat: (Long, String) -> Unit,
@@ -115,7 +115,7 @@ fun ChatsScreen(
     Scaffold(
         topBar = {
             BlackgramTopBar(
-                title = "BlackGram",
+                title = "NeroGram",
                 trailing = {
                     IconButton(onClick = onOpenMenu) {
                         Icon(Icons.Filled.Menu, contentDescription = "Меню")
@@ -539,7 +539,7 @@ fun ChatDetailScreen(
     }
 }
 
-/** Экран 8: Поиск пользователей BLACKGRAM и просмотр публичного профиля. */
+/** Экран 8: Поиск пользователей NEROGRAM и просмотр публичного профиля. */
 @Composable
 fun UserSearchScreen(
     onBack: () -> Unit,
