@@ -1,50 +1,21 @@
 package app.blackgram.ui
 
 import android.app.Activity
-
 import androidx.activity.compose.BackHandler
-
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.AdminPanelSettings
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.PersonSearch
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.rememberDrawerState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.blackgram.net.UserDto
@@ -92,11 +63,7 @@ fun RootScreen(vm: SessionViewModel = viewModel()) {
             SessionState.Loading -> SplashScreen()
             SessionState.LoggedOut -> AuthScreen(vm)
             is SessionState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(24.dp),
-                ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(24.dp)) {
                     Text(s.message)
                     Button(onClick = { vm.restore() }, modifier = Modifier.fillMaxWidth()) { Text("Повторить") }
                     Button(onClick = { vm.logout() }, modifier = Modifier.fillMaxWidth()) { Text("Выйти из аккаунта") }
@@ -114,108 +81,85 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
 
-    fun navigate(route: AppRoute) {
-        if (backStack.lastOrNull() != route) backStack.add(route)
-    }
-    fun pop() {
-        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
-    }
+    fun navigate(route: AppRoute) { if (backStack.lastOrNull() != route) backStack.add(route) }
+    fun open(route: AppRoute) { backStack.clear(); backStack.add(route) }
+    fun pop() { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
     BackHandler(enabled = backStack.size > 1) { pop() }
-    val menuItems = buildList {
-        add("Чаты" to AppRoute.Chats)
-        add("Контакты и поиск" to AppRoute.UserSearch)
-        add("Главная" to AppRoute.Home)
-        add("Мой профиль" to AppRoute.Profile)
-        add("Уведомления${if (vm.unreadNotifications > 0) " (${vm.unreadNotifications})" else ""}" to AppRoute.Notifications)
-        add("Настройки" to AppRoute.Settings)
-        add("Подарки" to AppRoute.Gifts)
-        add("Коллекции" to AppRoute.Collections)
-        add("Инвентарь" to AppRoute.Inventory)
-        add("Marketplace" to AppRoute.Marketplace)
-        add("Боты" to AppRoute.BotCatalog)
-        add("Stars" to AppRoute.Stars)
-        add("Premium" to AppRoute.Premium)
-        add("Виртуальные номера" to AppRoute.NumberPicker)
-        add("О приложении" to AppRoute.About)
-        if (user.role == "OWNER") add("OWNER" to AppRoute.Owner)
-    }
+
+    val mainItems = listOf(
+        Triple("Все чаты", "▤", AppRoute.Chats),
+        Triple("Контакты", "♙", AppRoute.UserSearch),
+        Triple("Мой профиль", "●", AppRoute.Profile),
+        Triple("Уведомления" + if (vm.unreadNotifications > 0) "  " + vm.unreadNotifications else "", "♧", AppRoute.Notifications),
+    )
+    val extraItems = listOf(
+        Triple("Виртуальные номера", "▦", AppRoute.NumberPicker),
+        Triple("Подарки", "◇", AppRoute.Gifts),
+        Triple("Коллекции", "▧", AppRoute.Collections),
+        Triple("Инвентарь", "▣", AppRoute.Inventory),
+        Triple("Marketplace", "⌑", AppRoute.Marketplace),
+        Triple("Боты", "◈", AppRoute.BotCatalog),
+        Triple("Stars", "★", AppRoute.Stars),
+        Triple("Premium", "✦", AppRoute.Premium),
+    )
 
     ModalNavigationDrawer(
         drawerState = drawerState,
+        gesturesEnabled = current !is AppRoute.ChatDetail,
         drawerContent = {
-            ModalDrawerSheet {
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        Modifier.fillMaxWidth().clickable {
-                            backStack.clear()
-                            backStack.add(AppRoute.Profile)
-                            scope.launch { drawerState.close() }
-                        },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surface) {
+                Column(Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.fillMaxWidth().background(Color(0xFF247DB8)).padding(start = 18.dp, end = 18.dp, top = 34.dp, bottom = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 52.dp)
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(user.displayName.ifBlank { "NEROGRAM" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                            Text("@${user.username}", style = MaterialTheme.typography.bodySmall, color = GoldPrimary)
+                        UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 58.dp)
+                        Text(user.displayName.ifBlank { "NeroGram" }, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("@" + user.username, color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.bodyMedium)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(if (user.premiumUntil != null) "Premium" else "Аккаунт NeroGram", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.labelMedium)
+                            Text("⌄", color = Color.White, style = MaterialTheme.typography.titleLarge)
                         }
                     }
-                    Text("NEROGRAM", color = GoldPrimary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
-                }
-                menuItems.forEach { (label, route) ->
-                    NavigationDrawerItem(
-                        label = { Text(label) },
-                        selected = current == route,
-                        onClick = {
-                            backStack.clear()
-                            backStack.add(route)
+                    Spacer(Modifier.height(8.dp))
+                    mainItems.forEach { (label, glyph, route) ->
+                        DrawerLine(glyph, label, current == route) {
+                            open(route)
                             scope.launch { drawerState.close() }
-                        },
-                        modifier = Modifier.padding(horizontal = 10.dp),
-                    )
+                        }
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    extraItems.forEach { (label, glyph, route) ->
+                        DrawerLine(glyph, label, current == route) {
+                            open(route)
+                            scope.launch { drawerState.close() }
+                        }
+                    }
+                    HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    DrawerLine("⚙", "Настройки", current == AppRoute.Settings) {
+                        open(AppRoute.Settings)
+                        scope.launch { drawerState.close() }
+                    }
+                    DrawerLine("ⓘ", "О NeroGram", current == AppRoute.About) {
+                        open(AppRoute.About)
+                        scope.launch { drawerState.close() }
+                    }
+                    if (user.role == "OWNER") {
+                        DrawerLine("♛", "OWNER", current == AppRoute.Owner) {
+                            open(AppRoute.Owner)
+                            scope.launch { drawerState.close() }
+                        }
+                    }
+                    DrawerLine("⇥", "Выйти из аккаунта", false) {
+                        scope.launch { drawerState.close() }
+                        vm.logout()
+                    }
+                    Spacer(Modifier.height(14.dp))
                 }
-                NavigationDrawerItem(
-                    label = { Text("Выйти из аккаунта") },
-                    selected = false,
-                    onClick = { scope.launch { drawerState.close() }; vm.logout() },
-                    modifier = Modifier.padding(horizontal = 10.dp),
-                )
             }
         },
     ) {
-        Scaffold(
-            bottomBar = {
-                val primaryRoutes = setOf<AppRoute>(AppRoute.Chats, AppRoute.UserSearch, AppRoute.Profile, AppRoute.Settings)
-                if (current in primaryRoutes) {
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                        NavigationBarItem(
-                            selected = current == AppRoute.Chats,
-                            onClick = { backStack.clear(); backStack.add(AppRoute.Chats) },
-                            icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
-                            label = { Text("Чаты") },
-                        )
-                        NavigationBarItem(
-                            selected = current == AppRoute.UserSearch,
-                            onClick = { backStack.clear(); backStack.add(AppRoute.UserSearch) },
-                            icon = { Icon(Icons.Filled.PersonSearch, contentDescription = null) },
-                            label = { Text("Контакты") },
-                        )
-                        NavigationBarItem(
-                            selected = current == AppRoute.Profile,
-                            onClick = { backStack.clear(); backStack.add(AppRoute.Profile) },
-                            icon = { Icon(Icons.Filled.AccountCircle, contentDescription = null) },
-                            label = { Text("Профиль") },
-                        )
-                        NavigationBarItem(
-                            selected = current == AppRoute.Settings,
-                            onClick = { backStack.clear(); backStack.add(AppRoute.Settings) },
-                            icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-                            label = { Text("Настройки") },
-                        )
-                    }
-                }
-            },
-        ) { padding ->
+        Scaffold { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
                 when (val r = current) {
                     AppRoute.Home -> HomeScreen(vm, user, ::navigate)
@@ -228,10 +172,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
                     is AppRoute.ChatDetail -> ChatDetailScreen(r.chatId, r.title, user, ::pop)
                     AppRoute.UserSearch -> UserSearchScreen(
                         onBack = ::pop,
-                        onOpenChat = { id, title ->
-                            pop()
-                            navigate(AppRoute.ChatDetail(id, title))
-                        },
+                        onOpenChat = { id, title -> pop(); navigate(AppRoute.ChatDetail(id, title)) },
                     )
                     AppRoute.NumberPicker -> NumberPickerScreen(vm, user, ::pop)
                     AppRoute.Stars -> StarsScreen(vm, user, ::pop)
@@ -258,5 +199,22 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
             text = { Text(bannerText, style = MaterialTheme.typography.bodyLarge) },
             confirmButton = { Button(onClick = { vm.dismissWelcomeBanner() }) { Text("Отлично") } },
         )
+    }
+}
+
+@Composable
+private fun DrawerLine(glyph: String, label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(28.dp).clip(CircleShape).background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(glyph, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
+        }
+        Spacer(Modifier.width(28.dp))
+        Text(label, color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, style = MaterialTheme.typography.bodyLarge)
     }
 }
