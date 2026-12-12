@@ -575,12 +575,29 @@ fun ChatDetailScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             if (m.attachmentType == "PHOTO" && !m.attachmentUrl.isNullOrBlank()) {
-                                AsyncImage(
-                                    model = m.attachmentUrl,
-                                    contentDescription = m.attachmentName ?: "Фото",
-                                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
-                                    contentScale = ContentScale.FillWidth,
-                                )
+                                var photoBytes by remember(m.attachmentUrl) { mutableStateOf<ByteArray?>(null) }
+                                var photoFailed by remember(m.attachmentUrl) { mutableStateOf(false) }
+                                LaunchedEffect(m.attachmentUrl) {
+                                    ApiClient.downloadChatMedia(m.attachmentUrl).fold(
+                                        onSuccess = { photoBytes = it },
+                                        onFailure = { photoFailed = true },
+                                    )
+                                }
+                                Box(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    when {
+                                        photoBytes != null -> AsyncImage(
+                                            model = photoBytes,
+                                            contentDescription = m.attachmentName ?: "Фото",
+                                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
+                                            contentScale = ContentScale.FillWidth,
+                                        )
+                                        photoFailed -> Text("Не удалось загрузить фото", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+                                        else -> CircularProgressIndicator(modifier = Modifier.padding(24.dp))
+                                    }
+                                }
                             } else if (m.attachmentType != "NONE" && !m.attachmentUrl.isNullOrBlank()) {
                                 Text(
                                     text = "${m.attachmentType}: ${m.attachmentName ?: "файл"} (${formatBytes(m.attachmentSize ?: 0)})",
