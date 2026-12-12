@@ -135,11 +135,11 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
                     ) {
                         UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 52.dp)
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(user.displayName.ifBlank { "BLACKGRAM" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(user.displayName.ifBlank { "NEROGRAM" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             Text("@${user.username}", style = MaterialTheme.typography.bodySmall, color = GoldPrimary)
                         }
                     }
-                    Text("BLACKGRAM", color = GoldPrimary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
+                    Text("NEROGRAM", color = GoldPrimary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
                 }
                 menuItems.forEach { (label, route) ->
                     NavigationDrawerItem(
@@ -233,7 +233,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
     vm.welcomeBanner?.let { bannerText ->
         AlertDialog(
             onDismissRequest = { vm.dismissWelcomeBanner() },
-            title = { Text("BLACKGRAM", color = GoldPrimary, fontWeight = FontWeight.Bold) },
+            title = { Text("NEROGRAM", color = GoldPrimary, fontWeight = FontWeight.Bold) },
             text = { Text(bannerText, style = MaterialTheme.typography.bodyLarge) },
             confirmButton = { Button(onClick = { vm.dismissWelcomeBanner() }) { Text("Отлично") } },
         )
