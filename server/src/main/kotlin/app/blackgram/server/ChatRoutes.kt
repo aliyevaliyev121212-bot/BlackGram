@@ -101,6 +101,7 @@ private fun Transaction.requireChatMember(chatId: Long, userId: Long): org.jetbr
 fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
     val wsJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     val wsEventLimiter = RateLimiter(maxHits = 120, windowMs = 60_000)
+    val chatCreateLimiter = RateLimiter(maxHits = 20, windowMs = 60_000)
     val messageSendLimiter = RateLimiter(maxHits = 60, windowMs = 60_000)
 
     authenticate("auth") {
@@ -156,6 +157,10 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
 
         post("/api/chats") {
             val uid = call.requireActiveUser()
+            if (!chatCreateLimiter.allow("chat-create:$uid")) {
+                call.respond(HttpStatusCode.TooManyRequests, ErrorBody("Слишком много запросов на создание чатов. Попробуй позже."))
+                return@post
+            }
             val req = call.receive<CreateChatRequest>()
             val (chatId, partnerRow, partnerNums) = dbQuery {
                 val target = findUserByLoginOrNumber(req.target) ?: notFound("Пользователь «${req.target}» не найден")
