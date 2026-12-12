@@ -121,6 +121,12 @@ fun ChatsScreen(
 
     LaunchedEffect(Unit) { load() }
     LaunchedEffect(Unit) {
+        while (true) {
+            delay(20_000)
+            load()
+        }
+    }
+    LaunchedEffect(Unit) {
         ApiClient.wsEvents.collect { ev ->
             if (ev.type == "message" || ev.type == "status") load()
         }
@@ -243,7 +249,12 @@ fun ChatsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(13.dp),
                             ) {
-                                UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null, size = if (compactMode) 44.dp else 54.dp)
+                                Box {
+                                    UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null, size = if (compactMode) 44.dp else 54.dp)
+                                    if (chat.partner.isOnline) {
+                                        Box(Modifier.align(Alignment.BottomEnd).size(12.dp).clip(RoundedCornerShape(50)).background(Color(0xFF35C759)))
+                                    }
+                                }
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(title, fontWeight = FontWeight.SemiBold, maxLines = 1)
