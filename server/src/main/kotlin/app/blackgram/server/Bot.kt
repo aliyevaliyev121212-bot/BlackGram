@@ -25,13 +25,7 @@ import org.slf4j.Logger
 
 /** Текст подписи к APK. Лимит Telegram на подпись — 1024 символа. */
 fun releaseCaption(r: ReleaseInfo): String {
-    val sb = StringBuilder()
-    sb.append("<b>NeroGram ${Fmt.escapeHtml(r.versionName)}</b> (сборка ${r.versionCode})\n")
-    sb.append("Размер: ${Fmt.size(r.sizeBytes)}\n")
-    sb.append("SHA-256: <code>${r.sha256}</code>\n")
-    r.certSha256?.let { sb.append("Подпись: <code>$it</code>\n") }
-    if (r.notes.isNotBlank()) sb.append("\n").append(Fmt.escapeHtml(r.notes.take(400)))
-    return sb.toString().take(1024)
+    return "NeroGram"
 }
 
 /** Разбор данных inline-кнопок: "dl:latest", "dl:<id>", "list". */
