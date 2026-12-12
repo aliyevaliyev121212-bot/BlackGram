@@ -128,6 +128,7 @@ fun Application.module(cfg: AppConfig) {
         )
         numberRoutes()
         economyRoutes()
+        contestRoutes()
         catalogRoutes(urls)
         marketRoutes(urls)
         chatRoutes(cfg, chatHub, urls)
