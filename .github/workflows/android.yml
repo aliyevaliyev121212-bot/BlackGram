@@ -116,11 +116,11 @@ jobs:
           if [ "${{ steps.key.outputs.mode }}" = "release" ]; then
             gradle :app:assembleRelease -PserverUrl="$EFFECTIVE_SERVER_URL" -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
             RAW_APK="app/build/outputs/apk/release/app-release.apk"
-            OUT_APK="nerogram-${VERSION_NAME}-release.apk"
+            OUT_APK="NeroGram.apk"
           else
             gradle :app:assembleDebug -PserverUrl="$EFFECTIVE_SERVER_URL" -PversionCode="$VERSION_CODE" -PversionName="$VERSION_NAME" --stacktrace
             RAW_APK="app/build/outputs/apk/debug/app-debug.apk"
-            OUT_APK="nerogram-${VERSION_NAME}-debug.apk"
+            OUT_APK="NeroGram.apk"
           fi
 
           [ -f "$RAW_APK" ] || { echo "::error::APK файл не найден: $RAW_APK"; exit 1; }
