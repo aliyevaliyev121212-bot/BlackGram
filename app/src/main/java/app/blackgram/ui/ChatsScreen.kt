@@ -109,6 +109,7 @@ fun ChatsScreen(
     var searchOpen by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var unreadOnly by remember { mutableStateOf(false) }
+    var typingPartners by remember { mutableStateOf<Set<Long>>(emptySet()) }
 
     suspend fun load() {
         loading = true
@@ -130,6 +131,14 @@ fun ChatsScreen(
         ApiClient.wsEvents.collect { ev ->
             when (ev.type) {
                 "message", "status" -> load()
+                "typing" -> {
+                    val id = ev.userId ?: return@collect
+                    typingPartners = typingPartners + id
+                    scope.launch {
+                        delay(2_000)
+                        typingPartners = typingPartners - id
+                    }
+                }
                 "presence" -> {
                     val id = ev.userId ?: return@collect
                     val online = ev.isOnline ?: false
@@ -274,14 +283,14 @@ fun ChatsScreen(
                                         )
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                        val preview = chat.lastMessage?.let { m ->
+                                        val preview = if (chat.partner.id in typingPartners) "печатает…" else chat.lastMessage?.let { m ->
                                             when {
                                                 m.body.isNotBlank() -> m.body
                                                 m.attachmentType != "NONE" -> "[${m.attachmentType}]"
                                                 else -> "Сообщение"
                                             }
                                         } ?: "Начните переписку"
-                                        Text(preview, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
+                                        Text(preview, style = MaterialTheme.typography.bodySmall, color = if (chat.partner.id in typingPartners) GoldPrimary else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
                                         if (chat.unreadCount > 0) {
                                             Box(
                                                 Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(GoldPrimary).padding(horizontal = 7.dp, vertical = 2.dp),
