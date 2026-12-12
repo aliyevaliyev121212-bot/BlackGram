@@ -314,6 +314,7 @@ fun ChatDetailScreen(
     var inventoryLoading by remember { mutableStateOf(false) }
     var myInventory by remember { mutableStateOf<List<GiftItemDto>>(emptyList()) }
     var shouldAutoScroll by remember { mutableStateOf(true) }
+    var partnerTyping by remember { mutableStateOf(false) }
 
     suspend fun loadMessages() {
         loadingMessages = true
@@ -364,6 +365,13 @@ fun ChatDetailScreen(
         shouldAutoScroll = false
     }
 
+    LaunchedEffect(text, chatId) {
+        if (text.isNotBlank()) {
+            delay(450)
+            runCatching { ApiClient.sendTyping(chatId) }
+        }
+    }
+
     LaunchedEffect(chatId) {
         ApiClient.wsEvents.collect { ev ->
             if (ev.chatId != chatId) return@collect
@@ -384,6 +392,15 @@ fun ChatDetailScreen(
                     val ids = ev.messageIds?.toSet() ?: emptySet()
                     val st = ev.status ?: return@collect
                     messages = messages.map { if (it.id in ids) it.copy(status = st) else it }
+                }
+                "typing" -> {
+                    if (ev.userId != null && ev.userId != currentUser.id) {
+                        partnerTyping = true
+                        scope.launch {
+                            delay(1_800)
+                            partnerTyping = false
+                        }
+                    }
                 }
             }
         }
@@ -502,6 +519,14 @@ fun ChatDetailScreen(
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+            if (partnerTyping) {
+                Text(
+                    "печатает…",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.fillMaxWidth().padding(start = 18.dp, top = 3.dp, bottom = 5.dp),
+                )
+            }
             StatusBanner(error, isError = true)
             if (loadingMessages && messages.isEmpty()) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
