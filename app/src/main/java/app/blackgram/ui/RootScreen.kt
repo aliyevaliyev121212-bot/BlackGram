@@ -36,6 +36,7 @@ sealed interface AppRoute {
     data object UserSearch : AppRoute
     data object NumberPicker : AppRoute
     data object Stars : AppRoute
+    data object NeroCoins : AppRoute
     data object Premium : AppRoute
     data object Gifts : AppRoute
     data object Collections : AppRoute
@@ -103,6 +104,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
         Triple("Инвентарь", "▣", AppRoute.Inventory),
         Triple("Торговая площадка", "⌑", AppRoute.Marketplace),
         Triple("Боты", "◈", AppRoute.BotCatalog),
+        Triple("NeroGram Coins", "◉", AppRoute.NeroCoins),
         Triple("Stars", "★", AppRoute.Stars),
         Triple("Premium", "✦", AppRoute.Premium),
     )
@@ -188,6 +190,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
                     )
                     AppRoute.NumberPicker -> NumberPickerScreen(vm, user, ::pop)
                     AppRoute.Stars -> StarsScreen(vm, user, ::pop)
+                    AppRoute.NeroCoins -> NeroCoinsScreen(::pop)
                     AppRoute.Premium -> PremiumScreen(vm, user, ::pop)
                     AppRoute.Gifts -> GiftsScreen(vm, ::pop)
                     AppRoute.Collections -> CollectionsScreen(::pop)
