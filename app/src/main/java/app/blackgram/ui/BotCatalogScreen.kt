@@ -88,8 +88,13 @@ fun BotCatalogScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             SectionCard {
-                Text("Боты NeroGram", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                Text("Каталог сервисов и мини-приложений. Разрешения каждого бота можно проверить отдельно.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Экосистема ботов", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                Text("Сервисы и мини-приложения NeroGram. Перед подключением проверяйте, к каким данным запрашивается доступ.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                androidx.compose.material3.HorizontalDivider()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("НАЙДЕНО БОТОВ", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("${bots.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
             }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
