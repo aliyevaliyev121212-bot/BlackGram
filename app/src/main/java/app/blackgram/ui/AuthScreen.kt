@@ -1,5 +1,6 @@
 package app.blackgram.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +32,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import app.blackgram.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -82,12 +87,18 @@ fun AuthScreen(vm: SessionViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("NEROGRAM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
-        Text(
-            "Собственная авторизация и виртуальные номера NEROGRAM",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Image(
+                painter = painterResource(R.drawable.nerogram_mascot),
+                contentDescription = "Логотип NeroGram",
+                modifier = Modifier.size(76.dp),
+                contentScale = ContentScale.Fit,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("NEROGRAM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                Text("Мессенджер и цифровая экосистема", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
 
         TabRow(selectedTabIndex = modeTab) {
             Tab(selected = modeTab == 0, onClick = { modeTab = 0; error = null; info = null }, text = { Text("Авторизация") })
