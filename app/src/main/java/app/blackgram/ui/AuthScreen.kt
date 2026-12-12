@@ -87,17 +87,18 @@ fun AuthScreen(vm: SessionViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Image(
                 painter = painterResource(R.drawable.nerogram_mascot),
                 contentDescription = "Логотип NeroGram",
-                modifier = Modifier.size(76.dp),
+                modifier = Modifier.size(88.dp),
                 contentScale = ContentScale.Fit,
             )
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("NEROGRAM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
-                Text("Мессенджер и цифровая экосистема", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text("NEROGRAM", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
         }
 
         TabRow(selectedTabIndex = modeTab) {
@@ -238,8 +239,5 @@ fun AuthScreen(vm: SessionViewModel) {
             ) { Text(if (busy) "Проверка…" else if (modeTab == 1) "Подтвердить и создать аккаунт" else "Войти по коду") }
         }
 
-        TextButton(onClick = { modeTab = if (modeTab == 0) 1 else 0; error = null; info = null }) {
-            Text(if (modeTab == 1) "Уже есть аккаунт? Авторизация" else "Нет аккаунта? Регистрация (+1000 STARS)")
-        }
     }
 }
