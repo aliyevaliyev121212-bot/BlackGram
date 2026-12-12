@@ -187,9 +187,19 @@ object Chats : Table("chats") {
     val id = long("id").autoIncrement()
     val userA = long("user_a")
     val userB = long("user_b")
+    val isGroup = bool("is_group").default(false)
+    val title = varchar("title", 64).nullable()
     val lastMessageAt = timestamp("last_message_at").clientDefault { Instant.now() }
     val createdAt = timestamp("created_at").clientDefault { Instant.now() }
     override val primaryKey = PrimaryKey(id)
+}
+
+object ChatMembers : Table("chat_members") {
+    val chatId = long("chat_id")
+    val userId = long("user_id")
+    val role = varchar("role", 16).default("MEMBER")
+    val joinedAt = timestamp("joined_at").clientDefault { Instant.now() }
+    override val primaryKey = PrimaryKey(chatId, userId)
 }
 
 object Messages : Table("messages") {
