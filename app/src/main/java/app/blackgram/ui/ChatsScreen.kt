@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,6 +64,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -283,6 +286,7 @@ fun ChatDetailScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
@@ -625,7 +629,11 @@ fun ChatDetailScreen(
                                 Text("🎁 Подарок #${m.giftItemId}", color = GoldPrimary, fontWeight = FontWeight.SemiBold)
                             }
                             if (m.body.isNotBlank()) {
-                                Text(m.body, style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    m.body,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { clipboard.setText(AnnotatedString(m.body)) }),
+                                )
                             }
                             Row(
                                 Modifier.align(Alignment.End),
