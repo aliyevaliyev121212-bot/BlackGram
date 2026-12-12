@@ -550,12 +550,13 @@ fun UserSearchScreen(
     var users by remember { mutableStateOf<List<PublicUserDto>>(emptyList()) }
     var selectedUser by remember { mutableStateOf<PublicUserDto?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var searched by remember { mutableStateOf(false) }
 
     fun runSearch() {
         scope.launch {
             ApiClient.searchUsers(query.trim()).fold(
-                onSuccess = { users = it; error = null },
-                onFailure = { error = it.userMessage() },
+                onSuccess = { users = it; error = null; searched = true },
+                onFailure = { error = it.userMessage(); searched = true },
             )
         }
     }
@@ -575,6 +576,9 @@ fun UserSearchScreen(
                 Button(onClick = { runSearch() }) { Text("Найти") }
             }
             StatusBanner(error, isError = true)
+            if (searched && users.isEmpty() && error == null) {
+                Text("Пользователи не найдены. Проверь username или номер.", color = TextSecondary)
+            }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(users, key = { it.id }) { u ->
                     SectionCard {
