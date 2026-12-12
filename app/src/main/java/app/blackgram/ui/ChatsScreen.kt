@@ -1,6 +1,10 @@
 package app.blackgram.ui
 
 import android.content.Intent
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import android.webkit.MimeTypeMap
+import java.io.File
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -613,14 +617,33 @@ fun ChatDetailScreen(
                                     }
                                 }
                             } else if (m.attachmentType != "NONE" && !m.attachmentUrl.isNullOrBlank()) {
+                                var downloadingAttachment by remember(m.id) { mutableStateOf(false) }
                                 Text(
-                                    text = "${m.attachmentType}: ${m.attachmentName ?: "файл"} (${formatBytes(m.attachmentSize ?: 0)})",
+                                    text = if (downloadingAttachment) "Загрузка файла…" else "${m.attachmentType}: ${m.attachmentName ?: "файл"} (${formatBytes(m.attachmentSize ?: 0)}) · Открыть",
                                     color = GoldPrimary,
                                     style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.clickable {
-                                        runCatching {
-                                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("${m.attachmentUrl}?download=1"))
-                                            context.startActivity(intent)
+                                    modifier = Modifier.clickable(enabled = !downloadingAttachment) {
+                                        downloadingAttachment = true
+                                        scope.launch {
+                                            ApiClient.downloadChatMedia(m.attachmentUrl).fold(
+                                                onSuccess = { bytes ->
+                                                    runCatching {
+                                                        val safeName = (m.attachmentName ?: "attachment").substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_").take(80).ifBlank { "attachment" }
+                                                        val directory = File(context.cacheDir, "chat-attachments").apply { mkdirs() }
+                                                        val file = File.createTempFile("ng_", "_$safeName", directory)
+                                                        file.writeBytes(bytes)
+                                                        val uri = FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+                                                        val extension = safeName.substringAfterLast('.', "").lowercase()
+                                                        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "application/octet-stream"
+                                                        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                                        context.startActivity(Intent.createChooser(intent, "Открыть вложение"))
+                                                    }.onFailure {
+                                                        Toast.makeText(context, "Не удалось открыть файл: ${it.userMessage()}", Toast.LENGTH_LONG).show()
+                                                    }
+                                                },
+                                                onFailure = { Toast.makeText(context, "Не удалось скачать файл: ${it.userMessage()}", Toast.LENGTH_LONG).show() },
+                                            )
+                                            downloadingAttachment = false
                                         }
                                     },
                                 )
