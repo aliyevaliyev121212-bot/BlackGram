@@ -68,6 +68,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.blackgram.net.ApiClient
 import app.blackgram.net.ChatDto
+import app.blackgram.net.ChatPartnerDto
 import app.blackgram.net.GiftItemDto
 import app.blackgram.net.MessageDto
 import app.blackgram.net.PublicUserDto
@@ -239,7 +240,7 @@ fun ChatDetailScreen(
     val listState = rememberLazyListState()
 
     var messages by remember { mutableStateOf<List<MessageDto>>(emptyList()) }
-    var chatPartner by remember { mutableStateOf<PublicUserDto?>(null) }
+    var chatPartner by remember { mutableStateOf<ChatPartnerDto?>(null) }
     var hasOlderMessages by remember { mutableStateOf(false) }
     var loadingOlderMessages by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
