@@ -185,8 +185,8 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
                     AppRoute.Notifications -> NotificationsScreen(vm, ::pop)
                     AppRoute.Settings -> SettingsScreen(vm, ::pop, ::navigate)
                     AppRoute.About -> AboutScreen(::pop)
-                    AppRoute.Profile -> ProfileScreen(vm, user, ::navigate)
-                    AppRoute.Owner -> if (user.role == "OWNER") OwnerScreen() else ProfileScreen(vm, user, ::navigate)
+                    AppRoute.Profile -> ProfileScreen(vm, user, ::navigate) { open(AppRoute.Chats) }
+                    AppRoute.Owner -> if (user.role == "OWNER") OwnerScreen() else ProfileScreen(vm, user, ::navigate) { open(AppRoute.Chats) }
                 }
             }
         }
