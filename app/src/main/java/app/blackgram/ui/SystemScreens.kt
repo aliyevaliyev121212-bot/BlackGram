@@ -265,7 +265,7 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
 private fun SettingsGroupTitle(title: String) {
     Text(
         title,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.primary,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp),
