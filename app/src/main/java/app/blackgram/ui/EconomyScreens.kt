@@ -180,14 +180,19 @@ fun PremiumScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("Статус подписки", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    text = if (user.premiumUntil != null) "Активна до ${user.premiumUntil.take(10)}" else "Не активна",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = if (user.premiumUntil != null) GoldPrimary else MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text("Баланс: ${user.stars} STARS", color = GoldPrimary)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("NEROGRAM PREMIUM", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        Text(
+                            text = if (user.premiumUntil != null) "Активна до ${user.premiumUntil.take(10)}" else "Не активна",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = if (user.premiumUntil != null) GoldPrimary else MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text("Баланс: ${user.stars} STARS", color = GoldPrimary)
+                    }
+                    Text("✦", style = MaterialTheme.typography.headlineLarge, color = GoldPrimary)
+                }
             }
 
             plan?.let { p ->
