@@ -1,5 +1,6 @@
 package app.blackgram.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -116,7 +117,7 @@ fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Экран 18: Настройки приложения и управление активными сессиями. */
+/** Telegram-style settings: grouped rows, compact dividers and account-first layout. */
 @Composable
 fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRoute) -> Unit) {
     val scope = rememberCoroutineScope()
@@ -126,106 +127,126 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
     LaunchedEffect(Unit) {
         ApiClient.sessions().onSuccess { sessions = it }
         serverHealth = ApiClient.health().fold(
-            onSuccess = { "Подключено · v${it.version}" },
+            onSuccess = { "Подключено · v" + it.version },
             onFailure = { it.userMessage() },
         )
     }
 
     Scaffold(topBar = { BlackgramTopBar("Настройки", onBack = onBack) }) { padding ->
         Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
-            SectionCard {
-                Text("Аккаунт", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Профиль, уведомления и дополнительные возможности", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onNavigate(AppRoute.Profile) }, modifier = Modifier.weight(1f)) { Text("Профиль") }
-                    OutlinedButton(onClick = { onNavigate(AppRoute.Notifications) }, modifier = Modifier.weight(1f)) { Text("Уведомления") }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { onNavigate(AppRoute.NumberPicker) }, modifier = Modifier.weight(1f)) { Text("Номера") }
-                    OutlinedButton(onClick = { onNavigate(AppRoute.About) }, modifier = Modifier.weight(1f)) { Text("О приложении") }
-                }
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp)) {
+                Text("Настройки", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text("Аккаунт, оформление и безопасность", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            SectionCard {
-                Text("NEROGRAM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
-                Text("Доступные параметры интерфейса и приложения", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                HorizontalDivider()
-                Text("Оформление", fontWeight = FontWeight.SemiBold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(if (vm.darkTheme) "Чёрная тема" else "Белая тема")
-                        Text("Переключение оформления всего приложения", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(checked = vm.darkTheme, onCheckedChange = { vm.updateDarkTheme(it) })
+            SettingsGroupTitle("АККАУНТ")
+            TelegramSettingRow("●", "Профиль", "Имя, фотография, username", onClick = { onNavigate(AppRoute.Profile) })
+            TelegramSettingRow("♧", "Уведомления и звуки", "Управление уведомлениями", onClick = { onNavigate(AppRoute.Notifications) })
+            TelegramSettingRow("▦", "Виртуальные номера", "Ваши номера NeroGram", onClick = { onNavigate(AppRoute.NumberPicker) })
+            TelegramSettingRow("◇", "Подарки и коллекции", "Инвентарь и цифровые предметы", onClick = { onNavigate(AppRoute.Gifts) })
+
+            SettingsGroupTitle("НАСТРОЙКИ")
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("◐", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(42.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Оформление", style = MaterialTheme.typography.bodyLarge)
+                    Text(if (vm.darkTheme) "Тёмная тема" else "Светлая тема", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                HorizontalDivider()
-                Text("Чаты и уведомления", fontWeight = FontWeight.SemiBold)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Уведомления приложения")
-                        Text("Локальный переключатель; доставка push пока не подключена", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(checked = vm.pushAlertsEnabled, onCheckedChange = { vm.updatePushAlertsEnabled(it) })
+                Switch(checked = vm.darkTheme, onCheckedChange = { vm.updateDarkTheme(it) })
+            }
+            HorizontalDivider(Modifier.padding(start = 62.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("☷", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(42.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Компактный список чатов", style = MaterialTheme.typography.bodyLarge)
+                    Text("Меньше высота строк диалогов", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Компактный список чатов")
-                        Text("Применяется к списку диалогов", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Switch(checked = vm.compactChatMode, onCheckedChange = { vm.updateCompactChatMode(it) })
+                Switch(checked = vm.compactChatMode, onCheckedChange = { vm.updateCompactChatMode(it) })
+            }
+            HorizontalDivider(Modifier.padding(start = 62.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("♧", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(42.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Уведомления приложения", style = MaterialTheme.typography.bodyLarge)
+                    Text("Локальный параметр; push-доставка ещё не подключена", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                Switch(checked = vm.pushAlertsEnabled, onCheckedChange = { vm.updatePushAlertsEnabled(it) })
             }
 
-            SectionCard {
-                Text("Конфиденциальность и безопасность", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Активные устройства и входы", fontWeight = FontWeight.Medium)
-                Text("Проверяй, где открыт твой аккаунт, и завершай ненужные сессии ниже.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                HorizontalDivider()
-                Text("Защита аккаунта", fontWeight = FontWeight.Medium)
-                Text("Не передавай коды входа другим людям. NeroGram никогда не должен просить прислать пароль или код в чат.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-
-            SectionCard {
-                Text("Сервер и связь", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("URL: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Статус: $serverHealth", color = GoldPrimary)
-                OutlinedButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = {
-                        scope.launch {
-                            serverHealth = ApiClient.health().fold(
-                                onSuccess = { "Подключено · v${it.version}" },
-                                onFailure = { it.userMessage() },
-                            )
-                        }
-                    },
-                ) { Text("Проверить соединение") }
-            }
-
-            SectionCard {
-                Text("Безопасные сессии (${sessions.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                sessions.forEach { s ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
-                            Text(s.deviceInfo + if (s.current) " (текущая)" else "", fontWeight = FontWeight.Medium)
-                            Text("Создана ${s.createdAt.take(10)} · до ${s.expiresAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+            SettingsGroupTitle("КОНФИДЕНЦИАЛЬНОСТЬ И БЕЗОПАСНОСТЬ")
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                Text("Активные сеансы", style = MaterialTheme.typography.bodyLarge)
+                Text("Открытые устройства и входы в аккаунт", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(8.dp))
+                Text("Всего сеансов: " + sessions.size, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                sessions.forEach { session ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
+                        Text(session.deviceInfo + if (session.current) " · текущее устройство" else "", style = MaterialTheme.typography.bodyMedium)
+                        Text("Создана " + session.createdAt.take(10) + " · до " + session.expiresAt.take(10), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     HorizontalDivider()
                 }
-                Button(onClick = { vm.logoutAll() }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Завершить все сессии")
+                OutlinedButton(onClick = { vm.logoutAll() }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Завершить все сеансы")
                 }
             }
+
+            SettingsGroupTitle("ПОДДЕРЖКА")
+            TelegramSettingRow("ⓘ", "О NeroGram", "Версия и информация", onClick = { onNavigate(AppRoute.About) })
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Text("Состояние сервера", style = MaterialTheme.typography.bodyLarge)
+                Text(serverHealth, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                Text("Проверить соединение", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable {
+                    scope.launch {
+                        serverHealth = ApiClient.health().fold(
+                            onSuccess = { "Подключено · v" + it.version },
+                            onFailure = { it.userMessage() },
+                        )
+                    }
+                }.padding(top = 8.dp))
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+@Composable
+private fun SettingsGroupTitle(title: String) {
+    Text(
+        title,
+        color = MaterialTheme.colorScheme.primary,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 8.dp),
+    )
+}
+
+@Composable
+private fun TelegramSettingRow(icon: String, title: String, subtitle: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(icon, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleLarge, modifier = Modifier.width(42.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleLarge)
+    }
+    HorizontalDivider(Modifier.padding(start = 62.dp))
 }
 
 /** Экран 19: Информация о приложении NEROGRAM и проверка обновлений APK. */
