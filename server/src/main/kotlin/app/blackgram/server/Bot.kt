@@ -1,4 +1,4 @@
-package app.blackgram.server
+package app.nerogram.server
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +26,7 @@ import org.slf4j.Logger
 /** Текст подписи к APK. Лимит Telegram на подпись — 1024 символа. */
 fun releaseCaption(r: ReleaseInfo): String {
     val sb = StringBuilder()
-    sb.append("<b>Blackgram ${Fmt.escapeHtml(r.versionName)}</b> (сборка ${r.versionCode})\n")
+    sb.append("<b>NeroGram ${Fmt.escapeHtml(r.versionName)}</b> (сборка ${r.versionCode})\n")
     sb.append("Размер: ${Fmt.size(r.sizeBytes)}\n")
     sb.append("SHA-256: <code>${r.sha256}</code>\n")
     r.certSha256?.let { sb.append("Подпись: <code>$it</code>\n") }
@@ -127,7 +127,7 @@ class BotService(
                 setSubscribed(chatId, true)
                 send(
                     chatId,
-                    "<b>Blackgram</b> — официальная раздача приложения.\n\n" +
+                    "<b>NeroGram</b> — официальная раздача приложения.\n\n" +
                         "Команды:\n/latest — последняя версия\n/versions — все версии\n" +
                         "/verify — проверка контрольной суммы\n/stop — отключить уведомления\n/subscribe — включить снова\n\n" +
                         "Вы подписаны на уведомления о новых версиях.",
