@@ -154,6 +154,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class WsEvent(
     val type: String, val chatId: Long? = null, val message: MessageDto? = null,
     val messageIds: List<Long>? = null, val status: String? = null, val userId: Long? = null,
+    val isOnline: Boolean? = null,
 )
 @Serializable data class WsClientEvent(val type: String, val chatId: Long? = null, val messageId: Long? = null)
 
