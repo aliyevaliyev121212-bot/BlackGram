@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -92,16 +93,19 @@ fun ChatsScreen(
 ) {
     val scope = rememberCoroutineScope()
     var chats by remember { mutableStateOf<List<ChatDto>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var searchOpen by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var unreadOnly by remember { mutableStateOf(false) }
 
     suspend fun load() {
+        loading = true
         ApiClient.chats().fold(
             onSuccess = { chats = it; error = null },
             onFailure = { error = it.userMessage() },
         )
+        loading = false
     }
 
     LaunchedEffect(Unit) { load() }
@@ -156,7 +160,11 @@ fun ChatsScreen(
                     (chat.lastMessage?.body?.contains(needle, ignoreCase = true) == true)
                 )
             }
-            if (chats.isEmpty() && error == null) {
+            if (loading && chats.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (chats.isEmpty() && error == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("У вас пока нет диалогов", style = MaterialTheme.typography.titleMedium)
