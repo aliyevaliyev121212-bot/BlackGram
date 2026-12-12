@@ -38,7 +38,7 @@ import app.blackgram.ui.theme.GoldPrimary
 import app.blackgram.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
 
-/** Экран 9: Профиль пользователя BLACKGRAM. */
+/** Экран 9: Профиль пользователя NEROGRAM. */
 @Composable
 fun ProfileScreen(
     vm: SessionViewModel,
@@ -106,7 +106,7 @@ fun ProfileScreen(
                     Text("${user.stars} ★", style = MaterialTheme.typography.titleLarge, color = GoldPrimary, fontWeight = FontWeight.Bold)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("BLACKGRAM Premium", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("NEROGRAM Premium", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Text(user.premiumUntil?.let { "до ${it.take(10)}" } ?: "Не подключён", fontWeight = FontWeight.Medium)
                 }
             }
