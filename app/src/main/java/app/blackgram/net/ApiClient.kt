@@ -272,8 +272,8 @@ object ApiClient {
     suspend fun openChat(target: String): Result<ChatDto> =
         runCatching { postJson("/api/chats", CreateChatRequest(target)) }
 
-    suspend fun createGroup(title: String, memberIds: List<Long>): Result<ChatDto> =
-        runCatching { postJson("/api/groups", CreateGroupRequest(title, memberIds)) }
+    suspend fun createGroup(title: String, memberUsernames: List<String>): Result<ChatDto> =
+        runCatching { postJson("/api/groups", CreateGroupRequest(title, memberUsernames = memberUsernames)) }
 
     suspend fun groupMembers(chatId: Long): Result<List<GroupMemberDto>> =
         runCatching { getJson("/api/groups/$chatId/members") }
