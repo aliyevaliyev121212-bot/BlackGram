@@ -169,7 +169,7 @@ fun ChatsScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(padding)) {
+        Column(Modifier.fillMaxSize().background(Color.White).padding(padding)) {
             if (searchOpen) {
                 OutlinedTextField(
                     value = searchQuery,
@@ -187,7 +187,7 @@ fun ChatsScreen(
                 )
             }
             Row(
-                Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, bottom = 8.dp),
+                Modifier.fillMaxWidth().background(Color.White).padding(start = 16.dp, top = 8.dp, bottom = 7.dp),
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -263,12 +263,12 @@ fun ChatsScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .clickable { onOpenChat(chat.id, title) }
-                                    .padding(horizontal = 16.dp, vertical = if (compactMode) 6.dp else 9.dp),
+                                    .padding(horizontal = 16.dp, vertical = if (compactMode) 5.dp else 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(13.dp),
                             ) {
                                 Box {
-                                    UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null, size = if (compactMode) 44.dp else 54.dp)
+                                    UserAvatar(title, chat.partner.avatarUrl, chat.partner.premiumUntil != null, size = if (compactMode) 44.dp else 56.dp)
                                     if (chat.partner.isOnline) {
                                         Box(Modifier.align(Alignment.BottomEnd).size(12.dp).clip(RoundedCornerShape(50)).background(Color(0xFF35C759)))
                                     }
@@ -758,7 +758,7 @@ fun ChatDetailScreen(
 
             HorizontalDivider()
             Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(8.dp),
+                Modifier.fillMaxWidth().background(Color(0xFFF5F5F5)).padding(horizontal = 7.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -772,7 +772,7 @@ fun ChatDetailScreen(
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(if (uploading) "Отправка: " + (uploadingFileName ?: "файл…") else if (sending) "Отправка…" else "Сообщение…") },
                     maxLines = 4,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = RoundedCornerShape(22.dp),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.White,
                         unfocusedContainerColor = Color.White,
