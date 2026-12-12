@@ -173,8 +173,12 @@ class Urls(private val base: String) {
 )
 @Serializable data class ChatDto(
     val id: Long, val partner: ChatPartnerDto, val lastMessage: MessageDto?, val unreadCount: Int, val lastMessageAt: String,
+    val isGroup: Boolean = false, val title: String? = null, val membersCount: Int = 2,
 )
 @Serializable data class CreateChatRequest(val target: String)
+@Serializable data class CreateGroupRequest(val title: String, val memberIds: List<Long> = emptyList())
+@Serializable data class AddGroupMemberRequest(val userId: Long)
+@Serializable data class GroupMemberDto(val userId: Long, val username: String, val displayName: String, val role: String, val isOnline: Boolean)
 @Serializable data class SendMessageRequest(
     val body: String = "", val clientMsgId: String? = null, val attachmentFile: String? = null,
     val attachmentType: String = "NONE", val attachmentName: String? = null,
