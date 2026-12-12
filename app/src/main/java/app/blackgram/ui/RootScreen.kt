@@ -2,6 +2,8 @@ package app.blackgram.ui
 
 import android.app.Activity
 
+import androidx.activity.compose.BackHandler
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -113,11 +115,12 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
     val scope = rememberCoroutineScope()
 
     fun navigate(route: AppRoute) {
-        backStack.add(route)
+        if (backStack.lastOrNull() != route) backStack.add(route)
     }
     fun pop() {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
+    BackHandler(enabled = backStack.size > 1) { pop() }
     val menuItems = buildList {
         add("Чаты" to AppRoute.Chats)
         add("Контакты и поиск" to AppRoute.UserSearch)
