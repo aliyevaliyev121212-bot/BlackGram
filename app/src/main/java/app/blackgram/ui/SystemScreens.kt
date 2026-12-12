@@ -139,10 +139,10 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
                 Text("Оформление", fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Тёмная тема")
-                        Text("Сейчас доступна только встроенная тёмная тема", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text(if (vm.darkTheme) "Чёрная тема" else "Белая тема")
+                        Text("Переключение оформления всего приложения", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Text("Включена", color = GoldPrimary, style = MaterialTheme.typography.labelMedium)
+                    Switch(checked = vm.darkTheme, onCheckedChange = { vm.updateDarkTheme(it) })
                 }
                 HorizontalDivider()
                 Text("Чаты и уведомления", fontWeight = FontWeight.SemiBold)

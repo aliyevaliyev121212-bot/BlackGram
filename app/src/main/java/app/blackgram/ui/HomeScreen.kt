@@ -93,7 +93,7 @@ fun HomeScreen(
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                     )
-                    Text("@${user.username}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text("@${user.username}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Row {
@@ -117,12 +117,12 @@ fun HomeScreen(
         SectionCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("NEROGRAM STARS", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text("NEROGRAM STARS", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("${user.stars} ★", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
                     Text(
                         if (user.premiumUntil != null) "Premium активен до ${user.premiumUntil.take(10)}" else "Стандартный аккаунт",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.End) {
@@ -169,7 +169,7 @@ fun HomeScreen(
                             Text(
                                 c.lastMessage?.body?.ifBlank { "[Вложение]" } ?: "Нет сообщений",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                             )
                         }
@@ -205,7 +205,7 @@ fun HomeScreen(
         latestRelease?.let { rel ->
             SectionCard {
                 Text("Актуальный APK: v${rel.versionName} (сборка ${rel.versionCode})", style = MaterialTheme.typography.titleSmall)
-                Text("Размер: ${formatBytes(rel.sizeBytes)} · SHA-256: ${rel.sha256.take(16)}…", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Размер: ${formatBytes(rel.sizeBytes)} · SHA-256: ${rel.sha256.take(16)}…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

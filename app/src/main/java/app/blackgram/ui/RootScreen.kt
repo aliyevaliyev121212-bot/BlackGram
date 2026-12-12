@@ -43,6 +43,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.blackgram.net.UserDto
 import app.blackgram.session.SessionState
 import app.blackgram.session.SessionViewModel
+import app.blackgram.ui.theme.BlackgramTheme
 import app.blackgram.ui.theme.GoldPrimary
 import kotlinx.coroutines.launch
 
@@ -69,21 +70,23 @@ sealed interface AppRoute {
 @Composable
 fun RootScreen(vm: SessionViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    when (val s = state) {
-        SessionState.Loading -> SplashScreen()
-        SessionState.LoggedOut -> AuthScreen(vm)
-        is SessionState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(24.dp),
-            ) {
-                Text(s.message)
-                Button(onClick = { vm.restore() }, modifier = Modifier.fillMaxWidth()) { Text("Повторить") }
-                Button(onClick = { vm.logout() }, modifier = Modifier.fillMaxWidth()) { Text("Выйти из аккаунта") }
+    BlackgramTheme(darkTheme = vm.darkTheme) {
+        when (val s = state) {
+            SessionState.Loading -> SplashScreen()
+            SessionState.LoggedOut -> AuthScreen(vm)
+            is SessionState.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(24.dp),
+                ) {
+                    Text(s.message)
+                    Button(onClick = { vm.restore() }, modifier = Modifier.fillMaxWidth()) { Text("Повторить") }
+                    Button(onClick = { vm.logout() }, modifier = Modifier.fillMaxWidth()) { Text("Выйти из аккаунта") }
+                }
             }
+            is SessionState.LoggedIn -> AuthenticatedShell(vm, s.user)
         }
-        is SessionState.LoggedIn -> AuthenticatedShell(vm, s.user)
     }
 }
 

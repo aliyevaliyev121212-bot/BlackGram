@@ -69,12 +69,12 @@ fun StarsScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("Текущий баланс", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text("Текущий баланс", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("${user.stars} STARS", style = MaterialTheme.typography.headlineMedium, color = GoldPrimary, fontWeight = FontWeight.Bold)
                 Text(
                     "Внутренняя валюта NEROGRAM. Все операции проверяются сервером в атомарных транзакциях PostgreSQL.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -130,13 +130,13 @@ fun StarsScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
             SectionCard {
                 Text("История транзакций", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 if (ledger.isEmpty()) {
-                    Text("Операций пока нет", color = TextSecondary)
+                    Text("Операций пока нет", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     ledger.forEach { entry ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
                                 Text(entry.reason, style = MaterialTheme.typography.bodyMedium)
-                                Text(entry.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                                Text(entry.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text(
                                 text = (if (entry.delta >= 0) "+" else "") + "${entry.delta} ★",
@@ -180,7 +180,7 @@ fun PremiumScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("Статус подписки", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                Text("Статус подписки", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     text = if (user.premiumUntil != null) "Активна до ${user.premiumUntil.take(10)}" else "Не активна",
                     style = MaterialTheme.typography.headlineSmall,
@@ -219,13 +219,13 @@ fun PremiumScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
             SectionCard {
                 Text("История подписок", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 if (history.isEmpty()) {
-                    Text("Подписок пока не было", color = TextSecondary)
+                    Text("Подписок пока не было", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     history.forEach { h ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column {
                                 Text("${h.days} дн. · ${h.source}", fontWeight = FontWeight.Medium)
-                                Text("до ${h.expiresAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                Text("до ${h.expiresAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text(if (h.priceStars > 0) "${h.priceStars} ★" else "OWNER", color = GoldPrimary)
                         }

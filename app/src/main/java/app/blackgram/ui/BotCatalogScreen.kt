@@ -108,7 +108,7 @@ fun BotCatalogScreen(onBack: () -> Unit) {
             StatusBanner(status, isError = isError)
 
             if (bots.isEmpty()) {
-                SectionCard { Text("Боты по выбранным фильтрам не найдены", color = TextSecondary) }
+                SectionCard { Text("Боты по выбранным фильтрам не найдены", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 bots.forEach { b ->
                     SectionCard {
@@ -135,7 +135,7 @@ fun BotCatalogScreen(onBack: () -> Unit) {
                         if (b.ageRestricted) {
                             Text("Возрастное ограничение 18+ · Модерация OWNER", color = CrimsonErr, style = MaterialTheme.typography.labelSmall)
                         }
-                        Text(b.description, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        Text(b.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedButton(
                             modifier = Modifier.fillMaxWidth(),
                             onClick = {

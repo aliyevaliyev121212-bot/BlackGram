@@ -102,7 +102,7 @@ fun GiftsScreen(vm: SessionViewModel, onBack: () -> Unit) {
             StatusBanner(status, isError = isError)
 
             if (gifts.isEmpty()) {
-                SectionCard { Text("Подарки пока не найдены", color = TextSecondary) }
+                SectionCard { Text("Подарки пока не найдены", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 gifts.forEach { m ->
                     SectionCard {
@@ -121,7 +121,7 @@ fun GiftsScreen(vm: SessionViewModel, onBack: () -> Unit) {
                                     color = rarityColor(m.rarity),
                                 )
                                 if (m.description.isNotBlank()) {
-                                    Text(m.description, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                    Text(m.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -218,7 +218,7 @@ fun CollectionsScreen(onBack: () -> Unit) {
         ) {
             StatusBanner(error, isError = true)
             if (collections.isEmpty()) {
-                SectionCard { Text("Коллекции пока не созданы", color = TextSecondary) }
+                SectionCard { Text("Коллекции пока не созданы", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 collections.forEach { c ->
                     SectionCard {
@@ -233,7 +233,7 @@ fun CollectionsScreen(onBack: () -> Unit) {
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(c.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                Text("${c.slug} · предметов в серии: ${c.itemsCount}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                Text("${c.slug} · предметов в серии: ${c.itemsCount}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (c.description.isNotBlank()) Text(c.description, style = MaterialTheme.typography.bodySmall)
                             }
                             OutlinedButton(onClick = { selectedCollection = c }) {
@@ -247,7 +247,7 @@ fun CollectionsScreen(onBack: () -> Unit) {
                     SectionCard {
                         Text("Модели коллекции «${c.title}»", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         if (models.isEmpty()) {
-                            Text("В этой коллекции пока нет предметов", color = TextSecondary)
+                            Text("В этой коллекции пока нет предметов", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         } else {
                             models.forEach { m ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -299,7 +299,7 @@ fun InventoryScreen(onBack: () -> Unit) {
         ) {
             StatusBanner(status, isError = isError)
             if (items.isEmpty()) {
-                SectionCard { Text("Ваш инвентарь пуст. Купите подарки в каталоге или на Marketplace.", color = TextSecondary) }
+                SectionCard { Text("Ваш инвентарь пуст. Купите подарки в каталоге или на Marketplace.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 items.forEach { item ->
                     SectionCard {
@@ -391,11 +391,11 @@ fun InventoryScreen(onBack: () -> Unit) {
             title = { Text("История ${item.model.name} #${item.serial}") },
             text = {
                 Column(Modifier.height(240.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (historyList.isEmpty()) Text("Записей пока нет", color = TextSecondary)
+                    if (historyList.isEmpty()) Text("Записей пока нет", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     historyList.forEach { h ->
                         Text("${h.transferType}: ${h.fromUsername ?: "система"} → ${h.toUsername}", fontWeight = FontWeight.Medium)
                         h.priceStars?.let { Text("Цена: $it ★", color = GoldPrimary, style = MaterialTheme.typography.bodySmall) }
-                        Text(h.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text(h.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         HorizontalDivider()
                     }
                 }

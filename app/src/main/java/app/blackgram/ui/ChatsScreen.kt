@@ -130,7 +130,7 @@ fun ChatsScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().background(BgObsidian).padding(padding).padding(horizontal = 10.dp)) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(padding).padding(horizontal = 10.dp)) {
             if (searchOpen) {
                 OutlinedTextField(
                     value = searchQuery,
@@ -162,7 +162,7 @@ fun ChatsScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("У вас пока нет диалогов", style = MaterialTheme.typography.titleMedium)
-                        Text("Найдите пользователя по @username или виртуальному номеру", color = TextSecondary)
+                        Text("Найдите пользователя по @username или виртуальному номеру", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Button(onClick = onOpenSearch) { Text("Найти собеседника") }
                     }
                 }
@@ -186,7 +186,7 @@ fun ChatsScreen(
                                         Text(
                                             chat.lastMessage?.createdAt?.drop(11)?.take(5) ?: "",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = TextSecondary,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -197,22 +197,22 @@ fun ChatsScreen(
                                                 else -> "Сообщение"
                                             }
                                         } ?: "Начните переписку"
-                                        Text(preview, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1, modifier = Modifier.weight(1f))
+                                        Text(preview, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, modifier = Modifier.weight(1f))
                                         if (chat.unreadCount > 0) {
                                             Box(
                                                 Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(GoldPrimary).padding(horizontal = 7.dp, vertical = 2.dp),
                                             ) {
-                                                Text("${chat.unreadCount}", color = BgObsidian, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+                                                Text("${chat.unreadCount}", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
                                             }
                                         }
                                     }
                                 }
                             }
-                            HorizontalDivider(color = BgElevated, thickness = 0.6.dp)
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.6.dp)
                         }
                     }
                     if (visibleChats.isEmpty()) {
-                        item { Text(if (unreadOnly) "Нет непрочитанных чатов" else "Ничего не найдено", color = TextSecondary, modifier = Modifier.padding(20.dp)) }
+                        item { Text(if (unreadOnly) "Нет непрочитанных чатов" else "Ничего не найдено", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(20.dp)) }
                     }
                 }
             }
@@ -402,11 +402,11 @@ fun ChatDetailScreen(
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             Text(
                                 text = formatChatDate(messageDate),
-                                color = TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(50))
-                                    .background(BgSurface)
+                                    .background(MaterialTheme.colorScheme.surface)
                                     .padding(horizontal = 12.dp, vertical = 5.dp),
                             )
                         }
@@ -420,7 +420,7 @@ fun ChatDetailScreen(
                             modifier = Modifier
                                 .widthIn(max = 290.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(if (isMine) GoldMuted.copy(alpha = 0.28f) else BgElevated)
+                                .background(if (isMine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
@@ -458,7 +458,7 @@ fun ChatDetailScreen(
                                 Text(
                                     m.createdAt.drop(11).take(5),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 if (isMine) {
                                     val icon = if (m.status == "SENT") Icons.Filled.Done else Icons.Filled.DoneAll
@@ -577,7 +577,7 @@ fun UserSearchScreen(
             }
             StatusBanner(error, isError = true)
             if (searched && users.isEmpty() && error == null) {
-                Text("Пользователи не найдены. Проверь username или номер.", color = TextSecondary)
+                Text("Пользователи не найдены. Проверь username или номер.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(users, key = { it.id }) { u ->
@@ -586,7 +586,7 @@ fun UserSearchScreen(
                             UserAvatar(u.displayName.ifBlank { u.username }, u.avatarUrl, u.premiumUntil != null)
                             Column(Modifier.weight(1f)) {
                                 Text(u.displayName.ifBlank { u.username }, fontWeight = FontWeight.SemiBold)
-                                Text("@${u.username}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                Text("@${u.username}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (u.numbers.isNotEmpty()) {
                                     Text(u.numbers.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = GoldPrimary)
                                 }
@@ -608,7 +608,7 @@ fun UserSearchScreen(
                     Text("@${u.username}", color = GoldPrimary)
                     if (u.bio.isNotBlank()) Text(u.bio)
                     if (u.numbers.isNotEmpty()) Text("Номера: ${u.numbers.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
-                    Text("Подарков: ${u.giftsCount} · В системе с ${u.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text("Подарков: ${u.giftsCount} · В системе с ${u.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {

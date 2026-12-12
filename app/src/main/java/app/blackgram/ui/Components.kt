@@ -76,7 +76,7 @@ fun BlackgramTopBar(title: String, onBack: (() -> Unit)? = null, trailing: @Comp
             }
         },
         actions = { trailing() },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = BgObsidian),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
     )
 }
 
@@ -85,8 +85,8 @@ fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) 
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = BgSurface),
-        border = BorderStroke(1.dp, BgHairline),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             content()
@@ -102,8 +102,8 @@ fun UserAvatar(name: String, avatarUrl: String?, isPremium: Boolean, size: Dp = 
             modifier = Modifier
                 .size(size)
                 .clip(CircleShape)
-                .background(BgElevated)
-                .border(if (isPremium) 2.dp else 1.dp, if (isPremium) GoldPrimary else BgHairline, CircleShape),
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(if (isPremium) 2.dp else 1.dp, if (isPremium) GoldPrimary else MaterialTheme.colorScheme.outline, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (!avatarUrl.isNullOrBlank()) {
@@ -122,7 +122,7 @@ fun UserAvatar(name: String, avatarUrl: String?, isPremium: Boolean, size: Dp = 
                 Icons.Filled.Verified,
                 contentDescription = "Premium",
                 tint = GoldPrimary,
-                modifier = Modifier.size(16.dp).background(BgObsidian, CircleShape),
+                modifier = Modifier.size(16.dp).background(MaterialTheme.colorScheme.surface, CircleShape),
             )
         }
     }

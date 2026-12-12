@@ -85,7 +85,7 @@ fun AuthScreen(vm: SessionViewModel) {
         Text(
             "Собственная авторизация и виртуальные номера NEROGRAM",
             style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         TabRow(selectedTabIndex = modeTab) {
@@ -95,7 +95,7 @@ fun AuthScreen(vm: SessionViewModel) {
 
         SectionCard {
             Text("🏴‍☠️ +888 Анонимный", style = MaterialTheme.typography.titleMedium, color = GoldPrimary)
-            Text("Скоро в NEROGRAM", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            Text("Скоро в NEROGRAM", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         if (modeTab == 1) {
@@ -104,7 +104,7 @@ fun AuthScreen(vm: SessionViewModel) {
                 Text(
                     "Начисляется сервером один раз при создании нового аккаунта. Повторный вход или переустановка бонус не дублируют.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -134,7 +134,7 @@ fun AuthScreen(vm: SessionViewModel) {
                     }
                     FilterChip(selected = region == null, onClick = { region = null }, label = { Text("Позже") })
                 }
-                Text("Платный номер +888 можно выбрать и купить после входа в разделе «Номера».", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Платный номер +888 можно выбрать и купить после входа в разделе «Номера».", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             StatusBanner(info, isError = false)
             StatusBanner(error, isError = true)
@@ -155,7 +155,7 @@ fun AuthScreen(vm: SessionViewModel) {
                     if (modeTab == 1) "1. Получите виртуальный номер в боте NeroGram\n2. Введите его ниже и запросите код\n3. Введите код из боте NeroGram — аккаунт создастся с бонусом 1000 STARS"
                     else "Введите номер NeroGram. Как в Telegram: номер → код подтверждения → данные профиля.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             OutlinedTextField(
