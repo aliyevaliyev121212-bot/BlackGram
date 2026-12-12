@@ -79,8 +79,19 @@ fun MarketplaceScreen(vm: SessionViewModel, user: UserDto) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         SectionCard {
-            Text("Marketplace", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text("Ваш баланс: ${user.stars} STARS", color = GoldPrimary, fontWeight = FontWeight.SemiBold)
+            Text("Торговая площадка", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text("Покупка и продажа коллекционных предметов NeroGram", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            HorizontalDivider()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column {
+                    Text("ВАШ БАЛАНС", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("${user.stars} STARS", style = MaterialTheme.typography.titleMedium, color = GoldPrimary, fontWeight = FontWeight.Bold)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("АКТИВНЫЕ ЛОТЫ", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("${listings.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+            }
         }
 
         TabRow(selectedTabIndex = tab) {
