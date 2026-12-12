@@ -37,7 +37,7 @@ import app.blackgram.ui.theme.GoldPrimary
 import app.blackgram.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
 
-/** Экран 17: Уведомления BLACKGRAM. */
+/** Экран 17: Уведомления NEROGRAM. */
 @Composable
 fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -133,7 +133,7 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
             }
 
             SectionCard {
-                Text("BLACKGRAM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                Text("NEROGRAM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
                 Text("Доступные параметры интерфейса и приложения", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 HorizontalDivider()
                 Text("Оформление", fontWeight = FontWeight.SemiBold)
@@ -168,7 +168,7 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
                 Text("Проверяй, где открыт твой аккаунт, и завершай ненужные сессии ниже.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 HorizontalDivider()
                 Text("Защита аккаунта", fontWeight = FontWeight.Medium)
-                Text("Не передавай коды входа другим людям. BlackGram никогда не должен просить прислать пароль или код в чат.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Не передавай коды входа другим людям. NeroGram никогда не должен просить прислать пароль или код в чат.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
 
             SectionCard {
@@ -207,7 +207,7 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
     }
 }
 
-/** Экран 19: Информация о приложении BLACKGRAM и проверка обновлений APK. */
+/** Экран 19: Информация о приложении NEROGRAM и проверка обновлений APK. */
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     var releases by remember { mutableStateOf<List<ReleaseMetaDto>>(emptyList()) }
@@ -230,18 +230,18 @@ fun AboutScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("BLACKGRAM", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                Text("NEROGRAM", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = GoldPrimary)
                 Text("Версия приложения: ${BuildConfig.VERSION_NAME} (код ${BuildConfig.VERSION_CODE})")
                 Text("Сервер: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 Text(
-                    "Самостоятельный мессенджер и цифровая экосистема: собственные аккаунты, виртуальные номера, BLACKGRAM STARS, Premium, подарки, коллекции, Marketplace и боты.",
+                    "Самостоятельный мессенджер и цифровая экосистема: собственные аккаунты, виртуальные номера, NEROGRAM STARS, Premium, подарки, коллекции, Marketplace и боты.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                 )
             }
 
             SectionCard {
-                Text("Официальные APK-релизы (BLACKGRAM APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Официальные APK-релизы (NEROGRAM APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 StatusBanner(error, isError = true)
                 if (releases.isEmpty() && error == null) {
                     Text("История релизов пуста", color = TextSecondary)
