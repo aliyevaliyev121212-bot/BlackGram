@@ -200,6 +200,26 @@ fun ChatsScreen(
                         Button(onClick = onOpenSearch) { Text("Найти собеседника") }
                     }
                 }
+            } else if (visibleChats.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            if (searchQuery.isNotBlank()) "Ничего не найдено" else "Нет непрочитанных чатов",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            if (searchQuery.isNotBlank()) "Попробуйте изменить запрос" else "Все диалоги уже прочитаны",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        OutlinedButton(onClick = {
+                            searchQuery = ""
+                            unreadOnly = false
+                        }) { Text("Показать все чаты") }
+                    }
+                }
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     items(visibleChats, key = { it.id }) { chat ->
