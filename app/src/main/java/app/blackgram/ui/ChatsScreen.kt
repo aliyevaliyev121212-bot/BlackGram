@@ -574,15 +574,19 @@ fun UserSearchScreen(
     var searched by remember { mutableStateOf(false) }
 
     fun runSearch() {
+        val term = query.trim()
+        if (term.length !in 2..64) {
+            error = "Для поиска введи от 2 до 64 символов"
+            searched = false
+            return
+        }
         scope.launch {
-            ApiClient.searchUsers(query.trim()).fold(
+            ApiClient.searchUsers(term).fold(
                 onSuccess = { users = it; error = null; searched = true },
                 onFailure = { error = it.userMessage(); searched = true },
             )
         }
     }
-
-    LaunchedEffect(Unit) { runSearch() }
 
     Scaffold(topBar = { BlackgramTopBar("Поиск пользователей", onBack = onBack) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -594,9 +598,12 @@ fun UserSearchScreen(
                     singleLine = true,
                     label = { Text("Username, имя или номер +…") },
                 )
-                Button(onClick = { runSearch() }) { Text("Найти") }
+                Button(onClick = { runSearch() }, enabled = query.trim().length in 2..64) { Text("Найти") }
             }
             StatusBanner(error, isError = true)
+            if (!searched && error == null) {
+                Text("Введи минимум 2 символа: username, имя или номер.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             if (searched && users.isEmpty() && error == null) {
                 Text("Пользователи не найдены. Проверь username или номер.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
