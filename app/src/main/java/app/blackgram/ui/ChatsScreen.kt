@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -284,6 +285,7 @@ fun ChatsScreen(
 
 /** Экран 7: Переписка (текст, фото, видео, документы, подарки, статусы SENT/DELIVERED/READ). */
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun ChatDetailScreen(
     chatId: Long,
     title: String,
