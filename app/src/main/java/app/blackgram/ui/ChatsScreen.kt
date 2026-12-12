@@ -298,6 +298,7 @@ fun ChatDetailScreen(
     var showGiftDialog by remember { mutableStateOf(false) }
     var inventoryLoading by remember { mutableStateOf(false) }
     var myInventory by remember { mutableStateOf<List<GiftItemDto>>(emptyList()) }
+    var shouldAutoScroll by remember { mutableStateOf(true) }
 
     suspend fun loadMessages() {
         loadingMessages = true
@@ -341,7 +342,11 @@ fun ChatDetailScreen(
     }
 
     LaunchedEffect(messages.lastOrNull()?.id) {
-        if (messages.isNotEmpty()) listState.animateScrollToItem(listState.layoutInfo.totalItemsCount - 1)
+        if (shouldAutoScroll && messages.isNotEmpty()) {
+            val lastIndex = listState.layoutInfo.totalItemsCount - 1
+            if (lastIndex >= 0) listState.animateScrollToItem(lastIndex)
+        }
+        shouldAutoScroll = false
     }
 
     LaunchedEffect(chatId) {
@@ -351,6 +356,9 @@ fun ChatDetailScreen(
                 "message" -> {
                     val m = ev.message ?: return@collect
                     if (messages.none { it.id == m.id }) {
+                        val layout = listState.layoutInfo
+                        val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
+                        shouldAutoScroll = layout.totalItemsCount == 0 || lastVisible >= layout.totalItemsCount - 2
                         messages = messages + m
                         if (m.senderId != currentUser.id) {
                             scope.launch { ApiClient.markChatRead(chatId) }
@@ -389,6 +397,7 @@ fun ChatDetailScreen(
                     }
                     .fold(
                         onSuccess = { msg ->
+                            shouldAutoScroll = true
                             if (text.trim() == messageBody) text = ""
                             if (messages.none { it.id == msg.id }) messages = messages + msg
                         },
@@ -410,6 +419,7 @@ fun ChatDetailScreen(
                 SendMessageRequest(body = payload, clientMsgId = UUID.randomUUID().toString()),
             ).fold(
                 onSuccess = { msg ->
+                    shouldAutoScroll = true
                     if (messages.none { it.id == msg.id }) messages = messages + msg
                     if (text.trim() == payload) text = ""
                 },
@@ -659,6 +669,7 @@ fun ChatDetailScreen(
                                                 ),
                                             ).fold(
                                                 onSuccess = { msg ->
+                                                    shouldAutoScroll = true
                                                     if (messages.none { it.id == msg.id }) messages = messages + msg
                                                     showGiftDialog = false
                                                 },
