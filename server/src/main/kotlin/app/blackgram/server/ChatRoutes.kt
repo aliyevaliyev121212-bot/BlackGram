@@ -211,7 +211,7 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
             val title = req.title.trim()
             if (title.length !in 1..64) badRequest("Название группы должно содержать от 1 до 64 символов")
             if (req.memberIds.size + req.memberUsernames.size > 99) badRequest("Слишком много участников")
-            val groupId = dbQuery {
+            val (groupId, membersCount) = dbQuery {
                 val usernameIds = req.memberUsernames.map { name ->
                     val clean = name.trim().removePrefix("@").lowercase()
                     if (!Validation.username(clean)) badRequest("Некорректный username: $name")
@@ -237,8 +237,6 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
                 }
                 id to ids.size
             }
-            val groupId = groupId.first
-            val membersCount = groupId.second
             val dto = dbQuery {
                 val c = Chats.selectAll().where { Chats.id eq groupId }.single()
                 val self = Users.selectAll().where { Users.id eq uid }.single()
