@@ -114,7 +114,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
             ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth()) {
                     Column(
-                        Modifier.fillMaxWidth().clickable { open(AppRoute.Profile); scope.launch { drawerState.close() } }.background(Color(0xFF17212B)).padding(start = 18.dp, end = 18.dp, top = 28.dp, bottom = 18.dp),
+                        Modifier.fillMaxWidth().clickable { open(AppRoute.Profile); scope.launch { drawerState.close() } }.background(MaterialTheme.colorScheme.primary).padding(start = 18.dp, end = 18.dp, top = 28.dp, bottom = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(9.dp),
                     ) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
