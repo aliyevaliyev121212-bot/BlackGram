@@ -62,7 +62,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"
           test -f TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
-          test -f TMessagesProj/src/main/java/org/telegram/messenger/ConnectionsManager.java
+          test -f TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
           echo "Pinned Telegram Android source and core MTProto classes are present."
 
       - name: Configure NeroGram application identity (when Telegram API secrets are available)
