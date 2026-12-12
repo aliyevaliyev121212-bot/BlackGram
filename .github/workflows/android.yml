@@ -145,6 +145,7 @@ jobs:
 
       - name: Publish APK to NeroGram bot
         if: github.event_name != 'pull_request' && steps.key.outputs.mode == 'release'
+        continue-on-error: true
         env:
           TOKEN: ${{ secrets.CI_UPLOAD_TOKEN }}
           NOTES: ${{ github.event.head_commit.message }}
