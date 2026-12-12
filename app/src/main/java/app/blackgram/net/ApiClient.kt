@@ -280,6 +280,18 @@ object ApiClient {
     suspend fun sendMessage(chatId: Long, req: SendMessageRequest): Result<MessageDto> =
         runCatching { postJson("/api/chats/$chatId/messages", req) }
 
+    suspend fun editMessage(chatId: Long, messageId: Long, body: String): Result<MessageDto> = runCatching {
+        http.patch("$baseUrl/api/chats/$chatId/messages/$messageId") {
+            auth()
+            contentType(ContentType.Application.Json)
+            setBody(EditMessageRequest(body))
+        }.ensureOk().body()
+    }
+
+    suspend fun deleteMessage(chatId: Long, messageId: Long): Result<MessageDto> = runCatching {
+        http.delete("$baseUrl/api/chats/$chatId/messages/$messageId") { auth() }.ensureOk().body()
+    }
+
     suspend fun markChatRead(chatId: Long): Result<String> =
         runCatching { postEmpty<OkBody>("/api/chats/$chatId/read").message.orEmpty() }
 
