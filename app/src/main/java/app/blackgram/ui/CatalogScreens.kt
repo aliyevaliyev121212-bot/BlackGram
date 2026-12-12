@@ -50,7 +50,7 @@ import coil.compose.AsyncImage
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** Экран 12: Каталог подарков BLACKGRAM — покупка себе или отправка другому пользователю. */
+/** Экран 12: Каталог подарков NEROGRAM — покупка себе или отправка другому пользователю. */
 @Composable
 fun GiftsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -72,7 +72,7 @@ fun GiftsScreen(vm: SessionViewModel, onBack: () -> Unit) {
 
     LaunchedEffect(selectedRarity) { load() }
 
-    Scaffold(topBar = { BlackgramTopBar("Подарки BLACKGRAM", onBack = onBack) }) { padding ->
+    Scaffold(topBar = { BlackgramTopBar("Подарки NEROGRAM", onBack = onBack) }) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -184,7 +184,7 @@ fun GiftsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Экран 13: Коллекции подарков BLACKGRAM. */
+/** Экран 13: Коллекции подарков NEROGRAM. */
 @Composable
 fun CollectionsScreen(onBack: () -> Unit) {
     var collections by remember { mutableStateOf<List<CollectionDto>>(emptyList()) }
