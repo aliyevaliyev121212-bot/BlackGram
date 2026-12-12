@@ -2,6 +2,7 @@ package app.blackgram.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -86,24 +88,22 @@ fun ProfileScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        SectionCard {
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 92.dp)
-                Text(user.displayName.ifBlank { user.username }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("@${user.username}", color = GoldPrimary, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    (if (user.premiumUntil != null) "Premium" else "NeroGram") + " · ${user.role}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text("В NeroGram с ${user.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            OutlinedButton(enabled = !busy, onClick = { avatarPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
-                Text("Изменить фото профиля")
+        Column(
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary).padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 104.dp)
+            Text(user.displayName.ifBlank { user.username }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
+            Text("@${user.username}", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                (if (user.premiumUntil != null) "Premium" else "NeroGram") + " · ${user.role}",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.85f),
+            )
+            Text("В NeroGram с ${user.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f))
+            OutlinedButton(enabled = !busy, onClick = { avatarPicker.launch("image/*") }) {
+                Text("Изменить фото профиля", color = Color.White)
             }
         }
 
