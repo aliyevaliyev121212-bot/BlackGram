@@ -50,7 +50,7 @@ import app.blackgram.session.SessionViewModel
 import app.blackgram.ui.theme.GoldPrimary
 import app.blackgram.ui.theme.TextSecondary
 
-/** Экран 5: Главная — центр экосистемы BLACKGRAM. */
+/** Экран 5: Главная — центр экосистемы NEROGRAM. */
 @Composable
 fun HomeScreen(
     vm: SessionViewModel,
@@ -117,7 +117,7 @@ fun HomeScreen(
         SectionCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("BLACKGRAM STARS", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
+                    Text("NEROGRAM STARS", style = MaterialTheme.typography.labelMedium, color = TextSecondary)
                     Text("${user.stars} ★", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
                     Text(
                         if (user.premiumUntil != null) "Premium активен до ${user.premiumUntil.take(10)}" else "Стандартный аккаунт",
