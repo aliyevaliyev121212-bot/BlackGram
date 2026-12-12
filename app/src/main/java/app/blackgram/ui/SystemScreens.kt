@@ -125,10 +125,19 @@ fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
 fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRoute) -> Unit) {
     val scope = rememberCoroutineScope()
     var sessions by remember { mutableStateOf<List<SessionDto>>(emptyList()) }
+    var sessionsError by remember { mutableStateOf<String?>(null) }
+    var showLogoutAllConfirm by remember { mutableStateOf(false) }
     var serverHealth by remember { mutableStateOf("Проверка…") }
 
+    suspend fun refreshSessions() {
+        ApiClient.sessions().fold(
+            onSuccess = { sessions = it; sessionsError = null },
+            onFailure = { sessionsError = it.userMessage() },
+        )
+    }
+
     LaunchedEffect(Unit) {
-        ApiClient.sessions().onSuccess { sessions = it }
+        refreshSessions()
         serverHealth = ApiClient.health().fold(
             onSuccess = { "Подключено · v" + it.version },
             onFailure = { it.userMessage() },
@@ -194,6 +203,12 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
                 Text("Открытые устройства и входы в аккаунт", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 Text("Всего сеансов: " + sessions.size, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                StatusBanner(sessionsError, isError = true)
+                Text(
+                    "Обновить список",
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { scope.launch { refreshSessions() } }.padding(vertical = 8.dp),
+                )
                 sessions.forEach { session ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
                         Text(session.deviceInfo + if (session.current) " · текущее устройство" else "", style = MaterialTheme.typography.bodyMedium)
@@ -201,7 +216,7 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
                     }
                     HorizontalDivider()
                 }
-                OutlinedButton(onClick = { vm.logoutAll() }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { showLogoutAllConfirm = true }, modifier = Modifier.fillMaxWidth()) {
                     Text("Завершить все сеансы")
                 }
             }
@@ -222,6 +237,23 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+
+    if (showLogoutAllConfirm) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showLogoutAllConfirm = false },
+            title = { Text("Завершить все сеансы?") },
+            text = { Text("Вы выйдете из NeroGram на всех устройствах, включая это. Потребуется войти снова.") },
+            confirmButton = {
+                Button(onClick = {
+                    showLogoutAllConfirm = false
+                    vm.logoutAll()
+                }) { Text("Завершить") }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { showLogoutAllConfirm = false }) { Text("Отмена") }
+            },
+        )
     }
 }
 
