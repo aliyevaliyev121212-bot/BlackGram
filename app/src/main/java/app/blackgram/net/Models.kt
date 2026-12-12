@@ -129,7 +129,7 @@ import kotlinx.serialization.Serializable
 // ---------- Chats & Notifications ----------
 @Serializable data class ChatPartnerDto(
     val id: Long, val username: String, val displayName: String = "", val avatarUrl: String? = null,
-    val premiumUntil: String? = null, val numbers: List<String> = emptyList(),
+    val premiumUntil: String? = null, val numbers: List<String> = emptyList(), val isOnline: Boolean = false,
 )
 @Serializable data class MessageDto(
     val id: Long, val chatId: Long, val senderId: Long, val senderUsername: String,
