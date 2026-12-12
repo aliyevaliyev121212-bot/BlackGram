@@ -10,6 +10,8 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
+import io.ktor.server.routing.patch
+import io.ktor.server.routing.delete
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
@@ -97,6 +99,9 @@ private fun Transaction.messageDto(r: org.jetbrains.exposed.sql.ResultRow, sende
     deliveredAt = r[Messages.deliveredAt]?.toString(),
     readAt = r[Messages.readAt]?.toString(),
     createdAt = r[Messages.createdAt].toString(),
+    replyToMessageId = r[Messages.replyToMessageId],
+    editedAt = r[Messages.editedAt]?.toString(),
+    isDeleted = r[Messages.isDeleted],
 )
 
 private fun Transaction.requireChatMember(chatId: Long, userId: Long): org.jetbrains.exposed.sql.ResultRow {
@@ -305,6 +310,12 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
                     }
                 }
 
+                if (req.replyToMessageId != null) {
+                    val parent = Messages.selectAll().where { Messages.id eq req.replyToMessageId }.singleOrNull()
+                        ?: notFound("Сообщение для ответа не найдено")
+                    if (parent[Messages.chatId] != chatId || parent[Messages.isDeleted]) badRequest("Нельзя ответить на это сообщение")
+                }
+
                 val now = Instant.now()
                 val initialStatus = if (hub.isOnline(otherId)) "DELIVERED" else "SENT"
                 val msgId = Messages.insert {
@@ -317,6 +328,7 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
                     it[Messages.attachmentName] = req.attachmentName?.take(255)
                     it[Messages.attachmentSize] = req.attachmentSize
                     it[Messages.giftItemId] = req.giftItemId
+                    it[Messages.replyToMessageId] = req.replyToMessageId
                     it[Messages.status] = initialStatus
                     if (initialStatus == "DELIVERED") it[Messages.deliveredAt] = now
                 }[Messages.id]
@@ -329,6 +341,66 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
             hub.sendTo(partnerId, WsEvent(type = "message", chatId = chatId, message = dto))
             hub.sendTo(uid, WsEvent(type = "message", chatId = chatId, message = dto))
             call.respond(HttpStatusCode.Created, dto)
+        }
+
+        patch("/api/chats/{id}/messages/{messageId}") {
+            val uid = call.requireActiveUser()
+            val chatId = call.parameters["id"]?.toLongOrNull() ?: badRequest("Некорректный id чата")
+            val messageId = call.parameters["messageId"]?.toLongOrNull() ?: badRequest("Некорректный id сообщения")
+            val body = call.receive<EditMessageRequest>().body.trim()
+            if (body.isBlank()) badRequest("Текст сообщения не может быть пустым")
+            if (body.length > 4000) badRequest("Сообщение слишком длинное (макс. 4000 символов)")
+            val (partnerId, dto) = dbQuery {
+                requireChatMember(chatId, uid)
+                val row = Messages.selectAll().where { Messages.id eq messageId }.singleOrNull() ?: notFound("Сообщение не найдено")
+                if (row[Messages.chatId] != chatId) notFound("Сообщение не найдено")
+                if (row[Messages.senderId] != uid) forbidden("Можно редактировать только свои сообщения")
+                if (row[Messages.isDeleted]) conflict("Удалённое сообщение нельзя редактировать")
+                if (row[Messages.attachmentFile] != null || row[Messages.giftItemId] != null) badRequest("Редактирование вложений пока не поддерживается")
+                Messages.update({ Messages.id eq messageId }) {
+                    it[Messages.body] = body
+                    it[Messages.editedAt] = Instant.now()
+                }
+                val updated = Messages.selectAll().where { Messages.id eq messageId }.single()
+                val chat = Chats.selectAll().where { Chats.id eq chatId }.single()
+                val partner = if (chat[Chats.userA] == uid) chat[Chats.userB] else chat[Chats.userA]
+                val username = Users.selectAll().where { Users.id eq uid }.single()[Users.username]
+                partner to messageDto(updated, username, urls)
+            }
+            hub.sendTo(partnerId, WsEvent(type = "message", chatId = chatId, message = dto))
+            hub.sendTo(uid, WsEvent(type = "message", chatId = chatId, message = dto))
+            call.respond(dto)
+        }
+
+        delete("/api/chats/{id}/messages/{messageId}") {
+            val uid = call.requireActiveUser()
+            val chatId = call.parameters["id"]?.toLongOrNull() ?: badRequest("Некорректный id чата")
+            val messageId = call.parameters["messageId"]?.toLongOrNull() ?: badRequest("Некорректный id сообщения")
+            val (partnerId, dto) = dbQuery {
+                requireChatMember(chatId, uid)
+                val row = Messages.selectAll().where { Messages.id eq messageId }.singleOrNull() ?: notFound("Сообщение не найдено")
+                if (row[Messages.chatId] != chatId) notFound("Сообщение не найдено")
+                if (row[Messages.senderId] != uid) forbidden("Можно удалить только свои сообщения")
+                if (!row[Messages.isDeleted]) {
+                    Messages.update({ Messages.id eq messageId }) {
+                        it[Messages.body] = ""
+                        it[Messages.attachmentFile] = null
+                        it[Messages.attachmentType] = "NONE"
+                        it[Messages.attachmentName] = null
+                        it[Messages.attachmentSize] = null
+                        it[Messages.giftItemId] = null
+                        it[Messages.isDeleted] = true
+                    }
+                }
+                val updated = Messages.selectAll().where { Messages.id eq messageId }.single()
+                val chat = Chats.selectAll().where { Chats.id eq chatId }.single()
+                val partner = if (chat[Chats.userA] == uid) chat[Chats.userB] else chat[Chats.userA]
+                val username = Users.selectAll().where { Users.id eq uid }.single()[Users.username]
+                partner to messageDto(updated, username, urls)
+            }
+            hub.sendTo(partnerId, WsEvent(type = "message", chatId = chatId, message = dto))
+            hub.sendTo(uid, WsEvent(type = "message", chatId = chatId, message = dto))
+            call.respond(dto)
         }
 
         post("/api/chats/{id}/read") {
