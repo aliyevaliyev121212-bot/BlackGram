@@ -581,9 +581,21 @@ fun ChatDetailScreen(
                         Column(
                             modifier = Modifier
                                 .widthIn(max = 290.dp)
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(
+                                    if (isMine) RoundedCornerShape(
+                                        topStart = 18.dp,
+                                        topEnd = 18.dp,
+                                        bottomEnd = 4.dp,
+                                        bottomStart = 18.dp,
+                                    ) else RoundedCornerShape(
+                                        topStart = 18.dp,
+                                        topEnd = 18.dp,
+                                        bottomEnd = 18.dp,
+                                        bottomStart = 4.dp,
+                                    )
+                                )
                                 .background(if (isMine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
-                                .padding(10.dp),
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             if (m.attachmentType == "PHOTO" && !m.attachmentUrl.isNullOrBlank()) {
