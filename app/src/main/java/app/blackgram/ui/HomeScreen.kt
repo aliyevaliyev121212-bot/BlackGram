@@ -134,7 +134,7 @@ fun HomeScreen(
             }
         }
 
-        Text("Экосистема", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {\n            Text("СЕРВИСЫ NEROGRAM", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)\n            Text("Экосистема", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)\n        }
         QuickActionGrid(
             items = listOf(
                 Triple("Номера", Icons.Filled.Dialpad, AppRoute.NumberPicker),
