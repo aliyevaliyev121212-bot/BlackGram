@@ -231,6 +231,7 @@ fun ChatDetailScreen(
     val listState = rememberLazyListState()
 
     var messages by remember { mutableStateOf<List<MessageDto>>(emptyList()) }
+    var chatPartner by remember { mutableStateOf<PublicUserDto?>(null) }
     var hasOlderMessages by remember { mutableStateOf(false) }
     var loadingOlderMessages by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf("") }
@@ -275,6 +276,7 @@ fun ChatDetailScreen(
 
     LaunchedEffect(chatId) {
         loadMessages()
+        ApiClient.chats().onSuccess { list -> chatPartner = list.firstOrNull { it.id == chatId }?.partner }
     }
 
     LaunchedEffect(messages.lastOrNull()?.id) {
@@ -362,6 +364,9 @@ fun ChatDetailScreen(
             BlackgramTopBar(
                 title = title,
                 onBack = onBack,
+                avatarName = chatPartner?.displayName?.ifBlank { chatPartner?.username ?: title } ?: title,
+                avatarUrl = chatPartner?.avatarUrl,
+                avatarPremium = chatPartner?.premiumUntil != null,
                 trailing = {
                     IconButton(onClick = {
                         scope.launch {
