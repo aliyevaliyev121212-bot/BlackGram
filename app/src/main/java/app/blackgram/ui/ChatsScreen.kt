@@ -38,6 +38,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +96,7 @@ fun ChatsScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var searchOpen by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
+    var unreadOnly by remember { mutableStateOf(false) }
 
     suspend fun load() {
         ApiClient.chats().fold(
@@ -138,14 +140,23 @@ fun ChatsScreen(
                     placeholder = { Text("Поиск по имени, username или сообщениям") },
                 )
             }
+            Row(
+                Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp, bottom = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(selected = !unreadOnly, onClick = { unreadOnly = false }, label = { Text("Все") })
+                FilterChip(selected = unreadOnly, onClick = { unreadOnly = true }, label = { Text("Непрочитанные") })
+            }
             StatusBanner(error, isError = true)
             val visibleChats = chats.filter { chat ->
                 val partner = chat.partner
                 val needle = searchQuery.trim().removePrefix("@")
-                needle.isBlank() ||
+                (!unreadOnly || chat.unreadCount > 0) && (
+                    needle.isBlank() ||
                     partner.displayName.contains(needle, ignoreCase = true) ||
                     partner.username.contains(needle, ignoreCase = true) ||
                     (chat.lastMessage?.body?.contains(needle, ignoreCase = true) == true)
+                )
             }
             if (chats.isEmpty() && error == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
