@@ -1,10 +1,13 @@
 package app.blackgram.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
 
 // FaceGram's classic Telegram 3.x visual language, adapted to NeroGram branding.
 val BgObsidian = Color(0xFF17212B)
@@ -17,6 +20,14 @@ val EmeraldOk = Color(0xFF2EBD85)
 val CrimsonErr = Color(0xFFE5484D)
 val TextPrimary = Color(0xFF212121)
 val TextSecondary = Color(0xFF8F8F8F)
+
+private val FaceGramShapes = Shapes(
+    extraSmall = RoundedCornerShape(3.dp),
+    small = RoundedCornerShape(5.dp),
+    medium = RoundedCornerShape(7.dp),
+    large = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(14.dp),
+)
 
 private val FaceGramDarkColors = darkColorScheme(
     primary = Color(0xFF6C9BC1), onPrimary = Color.White,
@@ -42,6 +53,7 @@ private val FaceGramLightColors = lightColorScheme(
 fun BlackgramTheme(darkTheme: Boolean = false, content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = if (darkTheme) FaceGramDarkColors else FaceGramLightColors,
+        shapes = FaceGramShapes,
         content = content,
     )
 }
