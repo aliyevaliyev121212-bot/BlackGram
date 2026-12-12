@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -43,10 +44,17 @@ fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var list by remember { mutableStateOf<List<NotificationDto>>(emptyList()) }
     var status by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    var loadError by remember { mutableStateOf<String?>(null) }
 
     suspend fun load() {
-        ApiClient.notifications().onSuccess { list = it }
+        loading = true
+        ApiClient.notifications().fold(
+            onSuccess = { list = it; loadError = null },
+            onFailure = { loadError = it.userMessage() },
+        )
         vm.refreshNotificationsCount()
+        loading = false
     }
 
     LaunchedEffect(Unit) { load() }
@@ -77,7 +85,20 @@ fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             StatusBanner(status, isError = false)
-            if (list.isEmpty()) {
+            StatusBanner(loadError, isError = true)
+            if (loading && list.isEmpty()) {
+                SectionCard {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator()
+                    }
+                }
+            } else if (loadError != null && list.isEmpty()) {
+                SectionCard {
+                    Text("Не удалось загрузить уведомления", fontWeight = FontWeight.SemiBold)
+                    Text(loadError.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.fillMaxWidth()) { Text("Повторить") }
+                }
+            } else if (list.isEmpty()) {
                 SectionCard { Text("Уведомлений пока нет", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 list.forEach { n ->
