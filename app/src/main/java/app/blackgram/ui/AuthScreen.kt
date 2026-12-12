@@ -162,20 +162,23 @@ fun AuthScreen(vm: SessionViewModel) {
                 },
             ) { Text(if (busy) "Подождите…" else if (modeTab == 1) "Создать аккаунт (+1000 STARS)" else "Войти") }
         } else {
-            SectionCard {
-                Text(
-                    if (modeTab == 1) "1. Получите виртуальный номер в боте NeroGram\n2. Введите его ниже и запросите код\n3. Введите код из боте NeroGram — аккаунт создастся с бонусом 1000 STARS"
-                    else "Введите номер NeroGram. Как в Telegram: номер → код подтверждения → данные профиля.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                if (modeTab == 1) "Создать аккаунт" else "Войти в NeroGram",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                if (modeTab == 1) "Введите номер NeroGram. Мы отправим код подтверждения." else "Введите номер телефона, привязанный к аккаунту NeroGram.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             OutlinedTextField(
                 value = virtualNumber,
                 onValueChange = { virtualNumber = it; codeRequested = false },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Номер NeroGram (например +1… или +222…)") },
+                label = { Text("Номер телефона") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             )
             OutlinedButton(
@@ -192,37 +195,39 @@ fun AuthScreen(vm: SessionViewModel) {
                         busy = false
                     }
                 },
-            ) { Text(if (codeRequested) "Отправить код повторно" else "Получить код") }
+            ) { Text(if (busy) "Подождите…" else if (codeRequested) "Отправить код повторно" else "Продолжить") }
 
             OutlinedTextField(
                 value = otpCode,
                 onValueChange = { otpCode = it.filter(Char::isDigit).take(6) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Код подтверждения") },
+                label = { Text("Код из сообщения") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
-            if (modeTab == 1) {
+            if (modeTab == 1 && codeRequested) {
+                Text("Настройка профиля", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(
                     value = login,
                     onValueChange = { login = it },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Username (a-z, 0-9, _)") },
+                    label = { Text("Имя пользователя") },
+                    supportingText = { Text("Латинские буквы, цифры и _") },
                 )
                 OutlinedTextField(
                     value = displayName,
                     onValueChange = { displayName = it },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Имя профиля (необязательно)") },
+                    label = { Text("Ваше имя (необязательно)") },
                 )
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Пароль (от 8 символов)") },
+                    label = { Text("Придумайте пароль") },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
@@ -230,7 +235,7 @@ fun AuthScreen(vm: SessionViewModel) {
             StatusBanner(info, isError = false)
             StatusBanner(error, isError = true)
             Button(
-                enabled = !busy && virtualNumber.isNotBlank() && otpCode.length == 6 && (modeTab == 0 || (login.isNotBlank() && password.length >= 8)),
+                enabled = !busy && codeRequested && virtualNumber.isNotBlank() && otpCode.length == 6 && (modeTab == 0 || (login.isNotBlank() && password.length >= 8)),
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     busy = true; error = null
