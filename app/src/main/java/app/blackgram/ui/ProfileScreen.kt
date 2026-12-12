@@ -98,6 +98,9 @@ fun ProfileScreen(
             UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 104.dp)
             Text(user.displayName.ifBlank { user.username }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             Text("@${user.username}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            if (user.bio.isNotBlank()) {
+                Text(user.bio, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            }
             Text(
                 (if (user.premiumUntil != null) "Premium" else "NeroGram") + " · ${user.role}",
                 style = MaterialTheme.typography.labelSmall,
@@ -118,6 +121,17 @@ fun ProfileScreen(
                 Column(horizontalAlignment = Alignment.End) {
                     Text("NEROGRAM Premium", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(user.premiumUntil?.let { "до ${it.take(10)}" } ?: "Не подключён", fontWeight = FontWeight.Medium)
+                }
+            }
+            HorizontalDivider()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("НОМЕРА", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("${user.numbers.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("ПОДАРКИ", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("${inventory.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
