@@ -271,6 +271,10 @@ object ApiClient {
     suspend fun markChatRead(chatId: Long): Result<String> =
         runCatching { postEmpty<OkBody>("/api/chats/$chatId/read").message.orEmpty() }
 
+    suspend fun downloadChatMedia(url: String): Result<ByteArray> = runCatching {
+        http.get(url) { auth() }.ensureOk().body()
+    }
+
     suspend fun uploadChatMedia(chatId: Long, fileName: String, mime: String, bytes: ByteArray): Result<MediaUploadResponse> = runCatching {
         http.submitFormWithBinaryData(
             url = "$baseUrl/api/media/upload?chatId=$chatId",
