@@ -482,6 +482,27 @@ fun ChatDetailScreen(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (messages.isEmpty() && !loadingMessages && error == null) {
+                    item(key = "empty_chat") {
+                        Box(
+                            Modifier.fillMaxWidth().padding(vertical = 72.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text("✉", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Пока нет сообщений", style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    "Напишите первое сообщение, чтобы начать общение",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                        }
+                    }
+                }
                 if (hasOlderMessages) {
                     item(key = "load_older_messages") {
                         TextButton(
