@@ -1,35 +1,4 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Paper plane -->
-    <path
-        android:fillColor="#FFF5F5F7"
-        android:pathData="M9,67 L96,25 L73,91 L55,72 L42,84 L39,66 Z" />
-    <path
-        android:fillColor="#FFBFC3CC"
-        android:pathData="M39,66 L96,25 L55,72 Z" />
-    <path
-        android:fillColor="#FF24242A"
-        android:pathData="M55,72 L73,91 L66,68 Z" />
-    <!-- Pepe-style frog face -->
-    <path
-        android:fillColor="#FF08090D"
-        android:pathData="M25,45 C22,35 27,26 37,27 C42,19 53,18 59,27 C70,23 80,30 79,41 C84,50 80,65 70,71 C60,79 42,78 32,69 C23,63 20,53 25,45 Z" />
-    <path
-        android:fillColor="#FF202128"
-        android:pathData="M29,43 C28,34 33,29 40,31 C46,25 53,25 58,32 C68,28 75,34 74,43 C78,53 72,65 63,68 C51,74 38,68 32,60 C28,55 27,49 29,43 Z" />
-    <!-- Eyes -->
-    <path android:fillColor="#FFF8F8F4" android:pathData="M34,37 C34,29 40,26 45,31 C48,36 45,44 40,45 C36,45 34,42 34,37 Z" />
-    <path android:fillColor="#FFF8F8F4" android:pathData="M56,34 C59,27 67,28 69,35 C70,41 66,46 61,44 C57,43 54,39 56,34 Z" />
-    <path android:fillColor="#FF17171B" android:pathData="M39,34 C42,32 44,35 43,39 C42,42 39,42 38,39 C37,37 38,35 39,34 Z" />
-    <path android:fillColor="#FF17171B" android:pathData="M61,34 C64,32 66,35 65,39 C64,42 61,42 60,39 C59,37 60,35 61,34 Z" />
-    <!-- Mouth and cheek details -->
-    <path
-        android:fillColor="#FF08090D"
-        android:pathData="M34,54 C42,59 57,61 70,53 C68,64 58,69 48,67 C40,65 35,61 34,54 Z" />
-    <path
-        android:fillColor="#FF17171B"
-        android:pathData="M37,55 C46,60 59,60 68,54 C65,62 57,65 49,64 C43,63 39,60 37,55 Z" />
-</vector>
+<?xml version="1.0" encoding="utf-8"?>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/nerogram_mascot"
+    android:gravity="center" />
