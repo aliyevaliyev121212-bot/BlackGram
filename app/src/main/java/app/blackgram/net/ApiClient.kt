@@ -272,6 +272,15 @@ object ApiClient {
     suspend fun openChat(target: String): Result<ChatDto> =
         runCatching { postJson("/api/chats", CreateChatRequest(target)) }
 
+    suspend fun createGroup(title: String, memberIds: List<Long>): Result<ChatDto> =
+        runCatching { postJson("/api/groups", CreateGroupRequest(title, memberIds)) }
+
+    suspend fun groupMembers(chatId: Long): Result<List<GroupMemberDto>> =
+        runCatching { getJson("/api/groups/$chatId/members") }
+
+    suspend fun addGroupMember(chatId: Long, userId: Long): Result<String> =
+        runCatching { postJson<AddGroupMemberRequest, OkBody>("/api/groups/$chatId/members", AddGroupMemberRequest(userId)).message.orEmpty() }
+
     suspend fun chatMessages(chatId: Long, beforeId: Long? = null): Result<List<MessageDto>> {
         val cursor = beforeId?.let { "&beforeId=$it" }.orEmpty()
         return runCatching { getJson("/api/chats/$chatId/messages?limit=100$cursor") }
