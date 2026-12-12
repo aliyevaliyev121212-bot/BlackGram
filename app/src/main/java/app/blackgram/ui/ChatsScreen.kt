@@ -572,19 +572,22 @@ fun UserSearchScreen(
     var selectedUser by remember { mutableStateOf<PublicUserDto?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var searched by remember { mutableStateOf(false) }
+    var isSearching by remember { mutableStateOf(false) }
 
     fun runSearch() {
         val term = query.trim()
-        if (term.length !in 2..64) {
-            error = "Для поиска введи от 2 до 64 символов"
-            searched = false
+        if (term.length !in 2..64 || isSearching) {
+            if (term.length !in 2..64) error = "Для поиска введи от 2 до 64 символов"
             return
         }
+        isSearching = true
+        error = null
         scope.launch {
             ApiClient.searchUsers(term).fold(
                 onSuccess = { users = it; error = null; searched = true },
                 onFailure = { error = it.userMessage(); searched = true },
             )
+            isSearching = false
         }
     }
 
@@ -598,10 +601,10 @@ fun UserSearchScreen(
                     singleLine = true,
                     label = { Text("Username, имя или номер +…") },
                 )
-                Button(onClick = { runSearch() }, enabled = query.trim().length in 2..64) { Text("Найти") }
+                Button(onClick = { runSearch() }, enabled = query.trim().length in 2..64 && !isSearching) { Text(if (isSearching) "Ищем…" else "Найти") }
             }
             StatusBanner(error, isError = true)
-            if (!searched && error == null) {
+            if (isSearching) {\n                Text("Поиск пользователей…", color = MaterialTheme.colorScheme.onSurfaceVariant)\n            }\n            if (!searched && error == null && !isSearching) {
                 Text("Введи минимум 2 символа: username, имя или номер.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (searched && users.isEmpty() && error == null) {
