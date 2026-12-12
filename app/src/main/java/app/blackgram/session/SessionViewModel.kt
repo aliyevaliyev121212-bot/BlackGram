@@ -42,7 +42,7 @@ class SessionViewModel : ViewModel() {
         private set
     var compactChatMode by mutableStateOf(Session.getBoolean("compact_chats", false))
         private set
-    var darkTheme by mutableStateOf(Session.getBoolean("dark_theme", true))
+    var darkTheme by mutableStateOf(Session.getBoolean("dark_theme", false))
         private set
 
     fun updatePushAlertsEnabled(enabled: Boolean) {
