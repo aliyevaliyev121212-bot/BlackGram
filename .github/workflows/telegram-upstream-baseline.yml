@@ -29,6 +29,15 @@ jobs:
       - name: Checkout Telegram submodules in parallel
         run: git submodule update --init --recursive --depth 1 --jobs 8
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: telegram-gradle-${{ runner.os }}-${{ hashFiles('upstream/Telegram/**/*.gradle*', 'upstream/Telegram/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: telegram-gradle-${{ runner.os }}-
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
