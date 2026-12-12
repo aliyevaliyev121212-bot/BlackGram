@@ -367,8 +367,10 @@ fun ChatDetailScreen(
     }
 
     val mediaLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            uploading = true; error = null
+        if (uri != null && !uploading && !sending) {
+            val messageBody = text.trim()
+            uploading = true
+            error = null
             scope.launch {
                 runCatching { readPickedFile(context, uri) }
                     .mapCatching { f -> ApiClient.uploadChatMedia(chatId, f.name, f.mime, f.bytes).getOrThrow() to f.name }
@@ -376,7 +378,7 @@ fun ChatDetailScreen(
                         ApiClient.sendMessage(
                             chatId,
                             SendMessageRequest(
-                                body = text.trim(),
+                                body = messageBody,
                                 clientMsgId = UUID.randomUUID().toString(),
                                 attachmentFile = up.name,
                                 attachmentType = up.attachmentType,
@@ -387,7 +389,7 @@ fun ChatDetailScreen(
                     }
                     .fold(
                         onSuccess = { msg ->
-                            text = ""
+                            if (text.trim() == messageBody) text = ""
                             if (messages.none { it.id == msg.id }) messages = messages + msg
                         },
                         onFailure = { error = it.userMessage() },
@@ -597,12 +599,13 @@ fun ChatDetailScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                IconButton(enabled = !uploading && !sending, onClick = { mediaLauncher.launch("*/*") }) {
+                IconButton(enabled = !uploading && !sending, onClick = { if (!uploading && !sending) mediaLauncher.launch("*/*") }) {
                     Icon(Icons.Filled.AttachFile, contentDescription = "Вложение")
                 }
                 TextField(
                     value = text,
                     onValueChange = { text = it },
+                    enabled = !uploading && !sending,
                     modifier = Modifier.weight(1f),
                     placeholder = { Text(if (uploading) "Загрузка файла…" else if (sending) "Отправка…" else "Сообщение…") },
                     maxLines = 4,
