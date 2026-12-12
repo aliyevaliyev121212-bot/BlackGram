@@ -432,7 +432,7 @@ private fun UsersSection() {
                 if (u.role != "OWNER") {
                     OutlinedButton(onClick = {
                         scope.launch {
-                            ApiClient.ownerBanUser(u.username, !u.isBanned, if (!u.isBanned) "Нарушение правил BLACKGRAM" else null).fold(
+                            ApiClient.ownerBanUser(u.username, !u.isBanned, if (!u.isBanned) "Нарушение правил NEROGRAM" else null).fold(
                                 onSuccess = { isError = false; status = it; search() },
                                 onFailure = { isError = true; status = it.userMessage() },
                             )
@@ -593,7 +593,7 @@ private fun ApkAdminSection() {
     }
 
     SectionCard {
-        Text("Публикация APK (BLACKGRAM APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Публикация APK (NEROGRAM APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Field("versionName (например 1.0.1)", versionName) { versionName = it }
         Field("versionCode (целое > последнего)", versionCode, number = true) { versionCode = it.filter(Char::isDigit) }
         Field("Описание изменений", notes) { notes = it }
