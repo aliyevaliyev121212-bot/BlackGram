@@ -97,7 +97,7 @@ fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
 
 /** Экран 18: Настройки приложения и управление активными сессиями. */
 @Composable
-fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit) {
+fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRoute) -> Unit) {
     val scope = rememberCoroutineScope()
     var sessions by remember { mutableStateOf<List<SessionDto>>(emptyList()) }
     var serverHealth by remember { mutableStateOf("Проверка…") }
@@ -119,6 +119,19 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            SectionCard {
+                Text("Аккаунт", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("Профиль, уведомления и дополнительные возможности", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { onNavigate(AppRoute.Profile) }, modifier = Modifier.weight(1f)) { Text("Профиль") }
+                    OutlinedButton(onClick = { onNavigate(AppRoute.Notifications) }, modifier = Modifier.weight(1f)) { Text("Уведомления") }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { onNavigate(AppRoute.NumberPicker) }, modifier = Modifier.weight(1f)) { Text("Номера") }
+                    OutlinedButton(onClick = { onNavigate(AppRoute.About) }, modifier = Modifier.weight(1f)) { Text("О приложении") }
+                }
+            }
+
             SectionCard {
                 Text("BLACKGRAM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
                 Text("Настрой приложение под себя", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
