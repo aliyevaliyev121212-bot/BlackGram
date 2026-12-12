@@ -142,7 +142,7 @@ fun ChatsScreen(
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
                     singleLine = true,
-                    placeholder = { Text("Поиск по имени, username или сообщениям") },
+                    placeholder = { Text("Поиск по имени или username") },
                 )
             }
             Row(
@@ -160,6 +160,17 @@ fun ChatsScreen(
                 }
             }
             StatusBanner(error, isError = true)
+            if (error != null && chats.isEmpty()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("Не удалось загрузить чаты", style = MaterialTheme.typography.titleSmall)
+                    OutlinedButton(onClick = { scope.launch { load() } }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Повторить")
+                    }
+                }
+            }
             val visibleChats = chats.filter { chat ->
                 val partner = chat.partner
                 val needle = searchQuery.trim().removePrefix("@")
