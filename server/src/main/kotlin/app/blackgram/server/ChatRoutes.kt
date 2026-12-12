@@ -214,7 +214,7 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
             val (groupId, membersCount) = dbQuery {
                 val usernameIds = req.memberUsernames.map { name ->
                     val clean = name.trim().removePrefix("@").lowercase()
-                    if (!Validation.username(clean)) badRequest("Некорректный username: $name")
+                    Validation.username(clean)?.let { badRequest(it) }
                     findUserByName(clean)[Users.id]
                 }
                 val ids = (req.memberIds + usernameIds + uid).distinct()
