@@ -105,7 +105,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
         add("Контакты и поиск" to AppRoute.UserSearch)
         add("Главная" to AppRoute.Home)
         add("Мой профиль" to AppRoute.Profile)
-        add("Уведомления" to AppRoute.Notifications)
+        add("Уведомления${if (vm.unreadNotifications > 0) " (${vm.unreadNotifications})" else ""}" to AppRoute.Notifications)
         add("Настройки" to AppRoute.Settings)
         add("Подарки" to AppRoute.Gifts)
         add("Коллекции" to AppRoute.Collections)
