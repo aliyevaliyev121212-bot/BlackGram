@@ -58,7 +58,7 @@ jobs:
           NEROGRAM_API_HASH: ${{ secrets.NEROGRAM_API_HASH }}
         run: |
           if [[ -n "${NEROGRAM_API_ID:-}" && -n "${NEROGRAM_API_HASH:-}" ]]; then
-            bash ../scripts/configure-telegram-fork.sh
+            bash ../../scripts/configure-telegram-fork.sh
           else
             echo "No NeroGram Telegram API secrets configured; building upstream baseline only."
           fi
