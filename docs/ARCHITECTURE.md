@@ -1,4 +1,4 @@
-# Архитектура BLACKGRAM
+# Архитектура NEROGRAM
 
 ```
 Android (Jetpack Compose, 20 экранов)
@@ -6,8 +6,8 @@ Android (Jetpack Compose, 20 экранов)
    ├── WebSocket /ws/chat ──────────► ChatHub     ──► Приватное и публичное хранилище /data/files
    │
    └── Telegram API (Server Polling)
-         ├── BLACKGRAM APK BOT  ──► /data/releases (подписанные APK + SHA-256)
-         └── BLACKGRAM AUTH BOT ──► auth_bot_numbers + auth_codes (одноразовые коды BLACKGRAM)
+         ├── NEROGRAM APK BOT  ──► /data/releases (подписанные APK + SHA-256)
+         └── NEROGRAM AUTH BOT ──► auth_bot_numbers + auth_codes (одноразовые коды NEROGRAM)
 ```
 
 ## Ключевые инварианты
