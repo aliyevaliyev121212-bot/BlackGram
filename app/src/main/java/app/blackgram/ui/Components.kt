@@ -113,7 +113,7 @@ fun BlackgramTopBar(title: String, onBack: (() -> Unit)? = null, onMenu: (() -> 
             }
         },
         actions = { trailing() },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.primary, titleContentColor = Color.White, navigationIconContentColor = Color.White, actionIconContentColor = Color.White),
     )
 }
 
