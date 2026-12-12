@@ -349,9 +349,11 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
             if (attType !in setOf("NONE", "PHOTO", "VIDEO", "DOCUMENT", "GIFT")) badRequest("Некорректный тип вложения")
 
             val clientMsgId = req.clientMsgId?.trim()?.takeIf { it.isNotEmpty() }?.take(64)
-            val (partnerId, dto) = dbQuery {
+            val (recipientIds, dto) = dbQuery {
                 val chat = requireChatMember(chatId, uid)
-                val otherId = if (chat[Chats.userA] == uid) chat[Chats.userB] else chat[Chats.userA]
+                val memberIds = if (chat[Chats.isGroup]) ChatMembers.selectAll().where { ChatMembers.chatId eq chatId }.map { it[ChatMembers.userId] }
+                    else listOf(if (chat[Chats.userA] == uid) chat[Chats.userB] else chat[Chats.userA])
+                val otherId = memberIds.firstOrNull { it != uid } ?: uid
                 val sender = Users.selectAll().where { Users.id eq uid }.single()
 
                 if (clientMsgId != null) {
@@ -410,10 +412,10 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
 
                 Chats.update({ Chats.id eq chatId }) { it[Chats.lastMessageAt] = now }
                 val row = Messages.selectAll().where { Messages.id eq msgId }.single()
-                otherId to messageDto(row, sender[Users.username], urls)
+                memberIds.filter { it != uid } to messageDto(row, sender[Users.username], urls)
             }
 
-            hub.sendTo(partnerId, WsEvent(type = "message", chatId = chatId, message = dto))
+            recipientIds.forEach { hub.sendTo(it, WsEvent(type = "message", chatId = chatId, message = dto)) }
             hub.sendTo(uid, WsEvent(type = "message", chatId = chatId, message = dto))
             call.respond(HttpStatusCode.Created, dto)
         }
