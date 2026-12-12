@@ -145,7 +145,7 @@ fun ChatsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilterChip(selected = !unreadOnly, onClick = { unreadOnly = false }, label = { Text("Все") })
-                FilterChip(selected = unreadOnly, onClick = { unreadOnly = true }, label = { Text("Непрочитанные") })
+                FilterChip(selected = unreadOnly, onClick = { unreadOnly = true }, label = { Text("Непрочитанные (${chats.count { it.unreadCount > 0 }})") })
             }
             StatusBanner(error, isError = true)
             val visibleChats = chats.filter { chat ->
@@ -212,7 +212,7 @@ fun ChatsScreen(
                         }
                     }
                     if (visibleChats.isEmpty()) {
-                        item { Text("Ничего не найдено", color = TextSecondary, modifier = Modifier.padding(20.dp)) }
+                        item { Text(if (unreadOnly) "Нет непрочитанных чатов" else "Ничего не найдено", color = TextSecondary, modifier = Modifier.padding(20.dp)) }
                     }
                 }
             }
