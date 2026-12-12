@@ -117,7 +117,6 @@ fun ChatsScreen(
                 title = "NeroGram",
                 onMenu = onOpenMenu,
                 showBrandIcon = true,
-                showBrandIcon = true,
                 trailing = {
                     IconButton(onClick = { searchOpen = !searchOpen; searchQuery = "" }) {
                         Icon(if (searchOpen) Icons.Filled.Close else Icons.Filled.Search, contentDescription = "Поиск по чатам")
