@@ -22,6 +22,7 @@ import io.ktor.server.plugins.partialcontent.PartialContent
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
+import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
@@ -108,6 +109,7 @@ fun Application.module(cfg: AppConfig) {
         }
     }
     routing {
+        get("/") { call.respondRedirect("/miniapp") }
         get("/miniapp") {
             val html = Application::class.java.classLoader.getResource("miniapp/index.html")?.readText()
             if (html == null) call.respond(HttpStatusCode.NotFound, ErrorBody("Mini App не найдено"))
