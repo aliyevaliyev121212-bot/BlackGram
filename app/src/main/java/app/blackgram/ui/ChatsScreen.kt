@@ -345,6 +345,9 @@ fun ChatDetailScreen(
     var myInventory by remember { mutableStateOf<List<GiftItemDto>>(emptyList()) }
     var shouldAutoScroll by remember { mutableStateOf(true) }
     var partnerTyping by remember { mutableStateOf(false) }
+    var selectedMessage by remember { mutableStateOf<MessageDto?>(null) }
+    var replyToMessage by remember { mutableStateOf<MessageDto?>(null) }
+    var editingMessage by remember { mutableStateOf<MessageDto?>(null) }
 
     suspend fun loadMessages() {
         loadingMessages = true
@@ -484,14 +487,27 @@ fun ChatDetailScreen(
         sending = true
         error = null
         scope.launch {
-            ApiClient.sendMessage(
-                chatId,
-                SendMessageRequest(body = payload, clientMsgId = UUID.randomUUID().toString()),
-            ).fold(
+            val editing = editingMessage
+            val result = if (editing != null) {
+                ApiClient.editMessage(chatId, editing.id, payload)
+            } else {
+                ApiClient.sendMessage(
+                    chatId,
+                    SendMessageRequest(
+                        body = payload,
+                        clientMsgId = UUID.randomUUID().toString(),
+                        replyToMessageId = replyToMessage?.id,
+                    ),
+                )
+            }
+            result.fold(
                 onSuccess = { msg ->
                     shouldAutoScroll = true
-                    if (messages.none { it.id == msg.id }) messages = messages + msg
+                    messages = if (editing != null) messages.map { if (it.id == msg.id) msg else it }
+                    else if (messages.none { it.id == msg.id }) messages + msg else messages
                     if (text.trim() == payload) text = ""
+                    editingMessage = null
+                    replyToMessage = null
                 },
                 onFailure = {
                     error = it.userMessage()
@@ -658,7 +674,9 @@ fun ChatDetailScreen(
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            if (m.attachmentType == "PHOTO" && !m.attachmentUrl.isNullOrBlank()) {
+                            if (m.isDeleted) {
+                                Text("Сообщение удалено", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            } else if (m.attachmentType == "PHOTO" && !m.attachmentUrl.isNullOrBlank()) {
                                 var photoBytes by remember(m.attachmentUrl) { mutableStateOf<ByteArray?>(null) }
                                 var photoFailed by remember(m.attachmentUrl) { mutableStateOf(false) }
                                 var photoAttempt by remember(m.attachmentUrl) { mutableStateOf(0) }
@@ -727,11 +745,14 @@ fun ChatDetailScreen(
                             if (m.giftItemId != null) {
                                 Text("🎁 Подарок #${m.giftItemId}", color = GoldPrimary, fontWeight = FontWeight.SemiBold)
                             }
-                            if (m.body.isNotBlank()) {
+                            if (m.replyToMessageId != null && !m.isDeleted) {
+                                Text("↳ Ответ на сообщение #${m.replyToMessageId}", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                            }
+                            if (m.body.isNotBlank() && !m.isDeleted) {
                                 Text(
                                     m.body,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { clipboard.setText(AnnotatedString(m.body)) }),
+                                    modifier = Modifier.combinedClickable(onClick = {}, onLongClick = { selectedMessage = m }),
                                 )
                             }
                             Row(
@@ -756,6 +777,20 @@ fun ChatDetailScreen(
             }
             }
 
+            if (replyToMessage != null || editingMessage != null) {
+                Row(
+                    Modifier.fillMaxWidth().background(Color(0xFFF0F4F8)).padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(if (editingMessage != null) "Редактирование сообщения" else "Ответ на сообщение #${replyToMessage?.id}", color = GoldPrimary, style = MaterialTheme.typography.labelMedium)
+                        Text(if (editingMessage != null) editingMessage?.body.orEmpty() else replyToMessage?.body.orEmpty(), maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                    IconButton(onClick = { editingMessage = null; replyToMessage = null; text = "" }) {
+                        Icon(Icons.Filled.Close, contentDescription = "Отменить")
+                    }
+                }
+            }
             HorizontalDivider()
             Row(
                 Modifier.fillMaxWidth().background(Color(0xFFF5F5F5)).padding(horizontal = 7.dp, vertical = 6.dp),
@@ -792,6 +827,47 @@ fun ChatDetailScreen(
                 }
             }
         }
+    }
+
+    selectedMessage?.let { selected ->
+        AlertDialog(
+            onDismissRequest = { selectedMessage = null },
+            title = { Text("Действия с сообщением") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = {
+                        clipboard.setText(AnnotatedString(selected.body))
+                        selectedMessage = null
+                    }, enabled = selected.body.isNotBlank()) { Text("Копировать") }
+                    TextButton(onClick = {
+                        replyToMessage = selected
+                        editingMessage = null
+                        text = ""
+                        selectedMessage = null
+                    }, enabled = !selected.isDeleted) { Text("Ответить") }
+                    if (selected.senderId == currentUser.id && !selected.isDeleted && selected.attachmentType == "NONE" && selected.giftItemId == null) {
+                        TextButton(onClick = {
+                            editingMessage = selected
+                            replyToMessage = null
+                            text = selected.body
+                            selectedMessage = null
+                        }) { Text("Изменить") }
+                    }
+                    if (selected.senderId == currentUser.id && !selected.isDeleted) {
+                        TextButton(onClick = {
+                            selectedMessage = null
+                            scope.launch {
+                                ApiClient.deleteMessage(chatId, selected.id).fold(
+                                    onSuccess = { updated -> messages = messages.map { if (it.id == updated.id) updated else it } },
+                                    onFailure = { error = it.userMessage() },
+                                )
+                            }
+                        }) { Text("Удалить у всех") }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { selectedMessage = null }) { Text("Закрыть") } },
+        )
     }
 
     expandedPhoto?.let { photo ->
