@@ -49,12 +49,16 @@ jobs:
           echo "Pinned Telegram Android source and core MTProto classes are present."
 
       - name: Configure NeroGram application identity (when Telegram API secrets are available)
-        if: ${{ secrets.NEROGRAM_API_ID != '' && secrets.NEROGRAM_API_HASH != '' }}
         working-directory: upstream/Telegram
         env:
           NEROGRAM_API_ID: ${{ secrets.NEROGRAM_API_ID }}
           NEROGRAM_API_HASH: ${{ secrets.NEROGRAM_API_HASH }}
-        run: bash ../scripts/configure-telegram-fork.sh
+        run: |
+          if [[ -n "${NEROGRAM_API_ID:-}" && -n "${NEROGRAM_API_HASH:-}" ]]; then
+            bash ../scripts/configure-telegram-fork.sh
+          else
+            echo "No NeroGram Telegram API secrets configured; building upstream baseline only."
+          fi
 
       - name: Build Telegram Android APK
         working-directory: upstream/Telegram
