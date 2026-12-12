@@ -577,7 +577,10 @@ fun ChatDetailScreen(
                             if (m.attachmentType == "PHOTO" && !m.attachmentUrl.isNullOrBlank()) {
                                 var photoBytes by remember(m.attachmentUrl) { mutableStateOf<ByteArray?>(null) }
                                 var photoFailed by remember(m.attachmentUrl) { mutableStateOf(false) }
-                                LaunchedEffect(m.attachmentUrl) {
+                                var photoAttempt by remember(m.attachmentUrl) { mutableStateOf(0) }
+                                LaunchedEffect(m.attachmentUrl, photoAttempt) {
+                                    photoFailed = false
+                                    photoBytes = null
                                     ApiClient.downloadChatMedia(m.attachmentUrl).fold(
                                         onSuccess = { photoBytes = it },
                                         onFailure = { photoFailed = true },
@@ -594,7 +597,14 @@ fun ChatDetailScreen(
                                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
                                             contentScale = ContentScale.FillWidth,
                                         )
-                                        photoFailed -> Text("Не удалось загрузить фото", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+                                        photoFailed -> Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.padding(12.dp),
+                                        ) {
+                                            Text("Не удалось загрузить фото", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            TextButton(onClick = { photoAttempt++ }) { Text("Повторить") }
+                                        }
                                         else -> CircularProgressIndicator(modifier = Modifier.padding(24.dp))
                                     }
                                 }
