@@ -221,7 +221,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
                     AppRoute.Marketplace -> MarketplaceScreen(vm, user)
                     AppRoute.BotCatalog -> BotCatalogScreen(::pop)
                     AppRoute.Notifications -> NotificationsScreen(vm, ::pop)
-                    AppRoute.Settings -> SettingsScreen(vm, ::pop)
+                    AppRoute.Settings -> SettingsScreen(vm, ::pop, ::navigate)
                     AppRoute.About -> AboutScreen(::pop)
                     AppRoute.Profile -> ProfileScreen(vm, user, ::navigate)
                     AppRoute.Owner -> if (user.role == "OWNER") OwnerScreen() else ProfileScreen(vm, user, ::navigate)
