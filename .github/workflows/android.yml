@@ -1,4 +1,4 @@
-name: Android APK (Cloud Build)
+name: NeroGram Android APK
 
 on:
   push:
