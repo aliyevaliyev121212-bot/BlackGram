@@ -98,7 +98,7 @@ class RateLimiter(private val maxHits: Int, private val windowMs: Long) {
     fun allow(key: String, now: Long = System.currentTimeMillis()): Boolean {
         val q = hits.computeIfAbsent(key) { ArrayDeque() }
         synchronized(q) {
-            while (q.isNotEmpty() && now - q.first() > windowMs) q.removeFirst()
+            while (q.isNotEmpty() && now - q.first() >= windowMs) q.removeFirst()
             if (q.size >= maxHits) return false
             q.addLast(now)
             return true
