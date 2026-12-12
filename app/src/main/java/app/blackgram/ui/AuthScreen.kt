@@ -105,22 +105,6 @@ fun AuthScreen(vm: SessionViewModel) {
             Tab(selected = modeTab == 1, onClick = { modeTab = 1; error = null; info = null }, text = { Text("Регистрация") })
         }
 
-        SectionCard {
-            Text("🏴‍☠️ +888 Анонимный", style = MaterialTheme.typography.titleMedium, color = GoldPrimary)
-            Text("Скоро в NEROGRAM", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-
-        if (modeTab == 1) {
-            SectionCard {
-                Text("Приветственный бонус: 1000 STARS", style = MaterialTheme.typography.titleSmall, color = GoldPrimary)
-                Text(
-                    "Начисляется сервером один раз при создании нового аккаунта. Повторный вход или переустановка бонус не дублируют.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-
         if (!useAuthBot) {
             OutlinedTextField(
                 value = login,
