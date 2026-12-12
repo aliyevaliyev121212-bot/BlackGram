@@ -294,6 +294,7 @@ fun ChatDetailScreen(
     var text by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var uploading by remember { mutableStateOf(false) }
+    var uploadingFileName by remember { mutableStateOf<String?>(null) }
     var sending by remember { mutableStateOf(false) }
     var showGiftDialog by remember { mutableStateOf(false) }
     var inventoryLoading by remember { mutableStateOf(false) }
@@ -378,9 +379,11 @@ fun ChatDetailScreen(
         if (uri != null && !uploading && !sending) {
             val messageBody = text.trim()
             uploading = true
+            uploadingFileName = "Подготовка файла…"
             error = null
             scope.launch {
                 runCatching { readPickedFile(context, uri) }
+                    .onSuccess { uploadingFileName = it.name }
                     .mapCatching { f -> ApiClient.uploadChatMedia(chatId, f.name, f.mime, f.bytes).getOrThrow() to f.name }
                     .mapCatching { (up, origName) ->
                         ApiClient.sendMessage(
@@ -403,6 +406,7 @@ fun ChatDetailScreen(
                         },
                         onFailure = { error = it.userMessage() },
                     )
+                uploadingFileName = null
                 uploading = false
             }
         }
@@ -617,7 +621,7 @@ fun ChatDetailScreen(
                     onValueChange = { text = it },
                     enabled = !uploading && !sending,
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text(if (uploading) "Загрузка файла…" else if (sending) "Отправка…" else "Сообщение…") },
+                    placeholder = { Text(if (uploading) "Отправка: " + (uploadingFileName ?: "файл…") else if (sending) "Отправка…" else "Сообщение…") },
                     maxLines = 4,
                     shape = RoundedCornerShape(24.dp),
                     colors = TextFieldDefaults.colors(
