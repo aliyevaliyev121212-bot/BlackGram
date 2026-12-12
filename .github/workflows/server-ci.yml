@@ -1,4 +1,4 @@
-name: BlackGram server CI
+name: NeroGram server CI
 on:
   push:
     branches:
