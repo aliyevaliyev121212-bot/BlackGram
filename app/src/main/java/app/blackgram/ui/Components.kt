@@ -52,18 +52,43 @@ import app.blackgram.ui.theme.TextSecondary
 import coil.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.util.Locale
 
 class PickedUploadFile(val name: String, val mime: String, val bytes: ByteArray)
 
+private const val MAX_CHAT_UPLOAD_BYTES = 25L * 1024 * 1024
+
 suspend fun readPickedFile(context: Context, uri: Uri): PickedUploadFile = withContext(Dispatchers.IO) {
     val resolver = context.contentResolver
     var name = "file"
-    resolver.query(uri, null, null, null, null)?.use { c ->
-        val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-        if (idx >= 0 && c.moveToFirst()) name = c.getString(idx) ?: name
+    var reportedSize: Long? = null
+    resolver.query(uri, null, null, null, null)?.use { cursor ->
+        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+        if (cursor.moveToFirst()) {
+            if (nameIndex >= 0) name = cursor.getString(nameIndex) ?: name
+            if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) reportedSize = cursor.getLong(sizeIndex)
+        }
     }
-    val bytes = resolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Не удалось прочитать файл")
+    require(reportedSize == null || reportedSize!! <= MAX_CHAT_UPLOAD_BYTES) {
+        "Файл больше 25 МБ. Выберите файл меньшего размера."
+    }
+    val bytes = resolver.openInputStream(uri)?.use { input ->
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        var total = 0L
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            total += count
+            require(total <= MAX_CHAT_UPLOAD_BYTES) {
+                "Файл больше 25 МБ. Выберите файл меньшего размера."
+            }
+            output.write(buffer, 0, count)
+        }
+        output.toByteArray()
+    } ?: error("Не удалось прочитать файл")
     PickedUploadFile(name, resolver.getType(uri) ?: "application/octet-stream", bytes)
 }
 
