@@ -44,6 +44,7 @@ fun ProfileScreen(
     vm: SessionViewModel,
     user: UserDto,
     onNavigate: (AppRoute) -> Unit,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -76,7 +77,7 @@ fun ProfileScreen(
         }
     }
 
-    Scaffold(topBar = { BlackgramTopBar("Профиль") }) { padding ->
+    Scaffold(topBar = { BlackgramTopBar("Профиль", onBack = onBack) }) { padding ->
         Column(
         Modifier
             .fillMaxSize()
