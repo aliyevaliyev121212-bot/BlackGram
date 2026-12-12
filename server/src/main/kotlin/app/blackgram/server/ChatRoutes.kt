@@ -39,6 +39,7 @@ data class WsEvent(
     val messageIds: List<Long>? = null,
     val status: String? = null,
     val userId: Long? = null,
+    val isOnline: Boolean? = null,
 )
 
 @Serializable
@@ -52,15 +53,21 @@ class ChatHub {
     private val sessions = ConcurrentHashMap<Long, CopyOnWriteArraySet<WebSocketSession>>()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    fun register(userId: Long, session: WebSocketSession) {
-        sessions.computeIfAbsent(userId) { CopyOnWriteArraySet() }.add(session)
+    fun register(userId: Long, session: WebSocketSession): Boolean {
+        val active = sessions.computeIfAbsent(userId) { CopyOnWriteArraySet() }
+        val wasOffline = active.isEmpty()
+        active.add(session)
+        return wasOffline
     }
 
-    fun unregister(userId: Long, session: WebSocketSession) {
+    fun unregister(userId: Long, session: WebSocketSession): Boolean {
+        var becameOffline = false
         sessions.computeIfPresent(userId) { _, active ->
             active.remove(session)
+            becameOffline = active.isEmpty()
             active.takeIf { it.isNotEmpty() }
         }
+        return becameOffline
     }
 
     fun isOnline(userId: Long): Boolean = sessions[userId]?.isNotEmpty() == true
@@ -379,7 +386,14 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
             return@webSocket
         }
 
-        hub.register(uid, this)
+        val becameOnline = hub.register(uid, this)
+        if (becameOnline) {
+            val contacts = dbQuery {
+                Chats.selectAll().where { (Chats.userA eq uid) or (Chats.userB eq uid) }
+                    .map { if (it[Chats.userA] == uid) it[Chats.userB] else it[Chats.userA] }.distinct()
+            }
+            contacts.forEach { hub.sendTo(it, WsEvent(type = "presence", userId = uid, isOnline = true)) }
+        }
         try {
             send(Frame.Text(wsJson.encodeToString(WsEvent(type = "connected", userId = uid))))
             for (frame in incoming) {
@@ -426,7 +440,14 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
                 }
             }
         } finally {
-            hub.unregister(uid, this)
+            val becameOffline = hub.unregister(uid, this)
+            if (becameOffline) {
+                val contacts = dbQuery {
+                    Chats.selectAll().where { (Chats.userA eq uid) or (Chats.userB eq uid) }
+                        .map { if (it[Chats.userA] == uid) it[Chats.userB] else it[Chats.userA] }.distinct()
+                }
+                contacts.forEach { hub.sendTo(it, WsEvent(type = "presence", userId = uid, isOnline = false)) }
+            }
         }
     }
 }
