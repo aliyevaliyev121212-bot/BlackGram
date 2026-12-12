@@ -252,17 +252,32 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
 
             SettingsGroupTitle("ПОДДЕРЖКА")
             TelegramSettingRow("ⓘ", "О NeroGram", "Версия и информация", onClick = { onNavigate(AppRoute.About) })
-            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-                Text("Состояние сервера", style = MaterialTheme.typography.bodyLarge)
-                Text(serverHealth, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                Text("Проверить соединение", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable {
-                    scope.launch {
-                        serverHealth = ApiClient.health().fold(
-                            onSuccess = { "Подключено · v" + it.version },
-                            onFailure = { it.userMessage() },
-                        )
+            SectionCard {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("Состояние сервера", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text(serverHealth, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                     }
-                }.padding(top = 8.dp))
+                    Text("●", color = if (serverHealth.startsWith("Подключено")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                }
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            serverHealth = "Проверка…"
+                            serverHealth = ApiClient.health().fold(
+                                onSuccess = { "Подключено · v" + it.version },
+                                onFailure = { it.userMessage() },
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Проверить соединение")
+                }
             }
             Spacer(Modifier.height(24.dp))
         }
