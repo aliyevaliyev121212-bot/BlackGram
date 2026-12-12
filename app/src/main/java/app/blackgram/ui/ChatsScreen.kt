@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -298,6 +299,7 @@ fun ChatDetailScreen(
     var loadingMessages by remember { mutableStateOf(true) }
     var chatPartner by remember { mutableStateOf<ChatPartnerDto?>(null) }
     var partnerProfile by remember { mutableStateOf<PublicUserDto?>(null) }
+    var expandedPhoto by remember { mutableStateOf<ByteArray?>(null) }
     var loadingPartnerProfile by remember { mutableStateOf(false) }
     var hasOlderMessages by remember { mutableStateOf(false) }
     var loadingOlderMessages by remember { mutableStateOf(false) }
@@ -602,7 +604,7 @@ fun ChatDetailScreen(
                                         photoBytes != null -> AsyncImage(
                                             model = photoBytes,
                                             contentDescription = m.attachmentName ?: "Фото",
-                                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
+                                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { expandedPhoto = photoBytes },
                                             contentScale = ContentScale.FillWidth,
                                         )
                                         photoFailed -> Column(
@@ -714,6 +716,28 @@ fun ChatDetailScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Отправить", tint = GoldPrimary)
                 }
+            }
+        }
+    }
+
+    expandedPhoto?.let { photo ->
+        Dialog(onDismissRequest = { expandedPhoto = null }) {
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color.Black).clickable { expandedPhoto = null },
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = photo,
+                    contentDescription = "Фото на весь экран",
+                    modifier = Modifier.fillMaxWidth(),
+                    contentScale = ContentScale.Fit,
+                )
+                Text(
+                    text = "Нажмите, чтобы закрыть",
+                    color = Color.White.copy(alpha = 0.75f),
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(20.dp),
+                )
             }
         }
     }
