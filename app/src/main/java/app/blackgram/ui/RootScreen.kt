@@ -3,6 +3,7 @@ package app.blackgram.ui
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -13,6 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import app.blackgram.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -110,14 +114,22 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
             ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth()) {
                     Column(
-                        Modifier.fillMaxWidth().clickable { open(AppRoute.Profile); scope.launch { drawerState.close() } }.background(Color(0xFF247DB8)).padding(start = 18.dp, end = 18.dp, top = 34.dp, bottom = 18.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        Modifier.fillMaxWidth().clickable { open(AppRoute.Profile); scope.launch { drawerState.close() } }.background(Color(0xFF17212B)).padding(start = 18.dp, end = 18.dp, top = 28.dp, bottom = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp),
                     ) {
-                        UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 58.dp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                            UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 58.dp)
+                            Image(
+                                painter = painterResource(R.drawable.nerogram_mascot),
+                                contentDescription = "NeroGram",
+                                modifier = Modifier.size(42.dp),
+                                contentScale = ContentScale.Fit,
+                            )
+                        }
                         Text(user.displayName.ifBlank { "NeroGram" }, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-                        Text("@" + user.username, color = Color.White.copy(alpha = 0.88f), style = MaterialTheme.typography.bodyMedium)
+                        Text("@" + user.username, color = Color.White.copy(alpha = 0.82f), style = MaterialTheme.typography.bodyMedium)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (user.premiumUntil != null) "Premium" else "Аккаунт NeroGram", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.labelMedium)
+                            Text(if (user.premiumUntil != null) "Premium" else "NeroGram", color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.labelMedium)
                             Text("⌄", color = Color.White, style = MaterialTheme.typography.titleLarge)
                         }
                     }
