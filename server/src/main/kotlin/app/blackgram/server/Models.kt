@@ -169,6 +169,7 @@ class Urls(private val base: String) {
     val attachmentName: String? = null, val attachmentSize: Long? = null,
     val giftItemId: Long? = null, val status: String = "SENT",
     val deliveredAt: String? = null, val readAt: String? = null, val createdAt: String,
+    val replyToMessageId: Long? = null, val editedAt: String? = null, val isDeleted: Boolean = false,
 )
 @Serializable data class ChatDto(
     val id: Long, val partner: ChatPartnerDto, val lastMessage: MessageDto?, val unreadCount: Int, val lastMessageAt: String,
@@ -177,8 +178,9 @@ class Urls(private val base: String) {
 @Serializable data class SendMessageRequest(
     val body: String = "", val clientMsgId: String? = null, val attachmentFile: String? = null,
     val attachmentType: String = "NONE", val attachmentName: String? = null,
-    val attachmentSize: Long? = null, val giftItemId: Long? = null,
+    val attachmentSize: Long? = null, val giftItemId: Long? = null, val replyToMessageId: Long? = null,
 )
+@Serializable data class EditMessageRequest(val body: String)
 @Serializable data class MediaUploadResponse(val name: String, val url: String, val contentType: String, val size: Long, val attachmentType: String)
 @Serializable data class NotificationDto(val id: Long, val type: String, val title: String, val body: String, val isRead: Boolean, val createdAt: String)
 
