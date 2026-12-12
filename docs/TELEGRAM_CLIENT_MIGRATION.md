@@ -23,20 +23,24 @@ This document is a migration plan, not a claim that the Telegram source has alre
 
 ## Migration sequence
 
-- [ ] Import a pinned official Telegram Android source revision with all required submodules.
-- [ ] Record upstream repository, commit SHA, license, and notices.
+- [x] Import a pinned official Telegram Android source revision as `upstream/Telegram` with its required submodules.
+- [x] Record upstream repository, commit SHA, license, and notices.
 - [ ] Create a standalone NeroGram application flavor/package without breaking upstream build variants.
-- [ ] Set up required Telegram API credentials as GitHub Actions secrets; never commit credentials.
-- [ ] Build the untouched upstream client first to establish a reproducible baseline.
+- [ ] Set `NEROGRAM_API_ID` and `NEROGRAM_API_HASH` as GitHub Actions repository secrets; never commit credentials. The CI configuration script validates and applies them to the fork build.
+- [ ] Complete the untouched upstream client CI build to establish a reproducible baseline.
 - [ ] Apply NeroGram branding and verify install/launch/login.
 - [ ] Add a narrowly scoped NeroGram service client for NeroGram-only features.
 - [ ] Port OWNER authorization and admin screens without granting privileges based only on a client-side flag.
 - [ ] Run Android build, install, login, chat, media, notification, and regression checks before replacing the existing APK workflow.
 
-## Required source input
+## Current source pin
 
-The previously inspected `facegram-master.zip` was an old Telegram Android fork. It is not present in the current repository tree or the currently available attachments. Reattach that archive when it is available if that exact fork is the intended base. Otherwise, select and pin a current official Telegram Android source revision before importing it.
+- Upstream: `https://github.com/TelegramMessenger/Telegram-Android`
+- Commit: `4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7`
+- Submodule path: `upstream/Telegram`
+- CI workflow: `.github/workflows/telegram-upstream-baseline.yml`
 
+The source is now tracked as a Git submodule. It is not yet merged into the current Android app module; the dedicated workflow first builds the upstream Android app. The fork-configuration script changes the package ID and API credentials only when both repository secrets are supplied. Branding, Firebase/push configuration, NeroGram service integration, and device smoke tests remain separate work.
 ## Important boundaries
 
 - A Telegram client connected to Telegram's servers is not a self-hosted Telegram server. The existing NeroGram Ktor backend cannot accept Telegram MTProto sessions or transparently store Telegram chats.
