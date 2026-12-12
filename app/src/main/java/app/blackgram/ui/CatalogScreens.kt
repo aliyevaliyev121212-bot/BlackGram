@@ -297,9 +297,22 @@ fun InventoryScreen(onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            SectionCard {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Мои предметы", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Коллекция и управление подарками", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(items.size.toString(), style = MaterialTheme.typography.headlineSmall, color = GoldPrimary, fontWeight = FontWeight.Bold)
+                }
+            }
             StatusBanner(status, isError = isError)
             if (items.isEmpty()) {
-                SectionCard { Text("Ваш инвентарь пуст. Купите подарки в каталоге или на Marketplace.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                SectionCard { Text("Ваш инвентарь пуст. Купите подарок в каталоге, чтобы он появился здесь.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 items.forEach { item ->
                     SectionCard {
