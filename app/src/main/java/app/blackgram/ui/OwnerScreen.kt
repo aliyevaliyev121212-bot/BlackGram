@@ -146,6 +146,7 @@ private fun EconomyAndGrantsSection() {
     val scope = rememberCoroutineScope()
     var username by rememberSaveable { mutableStateOf("") }
     var amount by rememberSaveable { mutableStateOf("") }
+    var neroAmount by rememberSaveable { mutableStateOf("") }
     var days by rememberSaveable { mutableStateOf("") }
     var modelId by rememberSaveable { mutableStateOf<Long?>(null) }
     var models by remember { mutableStateOf<List<GiftModelDto>>(emptyList()) }
@@ -231,6 +232,17 @@ private fun EconomyAndGrantsSection() {
             modifier = Modifier.fillMaxWidth(),
             onClick = { scope.launch { report(ApiClient.grantGift(username.trim(), modelId!!)) } },
         ) { Text("Выдать подарок") }
+    }
+    SectionCard {
+        Text("NeroGram Coins (отдельно от STARS)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Начисление и списание внутренних монет NeroGram. Можно указать собственный username.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Field("Username получателя", username) { username = it }
+        Field("Количество NeroGram Coins (+ или -)", neroAmount) { neroAmount = it.filter { ch -> ch.isDigit() || ch == '-' } }
+        Button(
+            enabled = username.isNotBlank() && neroAmount.toLongOrNull() != null && neroAmount.toLongOrNull() != 0L,
+            modifier = Modifier.fillMaxWidth(),
+            onClick = { scope.launch { report(ApiClient.ownerGrantNeroCoins(username.trim(), neroAmount.toLong())) } },
+        ) { Text("Начислить / списать NeroGram Coins") }
     }
     StatusBanner(status, isError = isError)
 }
