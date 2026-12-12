@@ -78,7 +78,7 @@ fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
         ) {
             StatusBanner(status, isError = false)
             if (list.isEmpty()) {
-                SectionCard { Text("Уведомлений пока нет", color = TextSecondary) }
+                SectionCard { Text("Уведомлений пока нет", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 list.forEach { n ->
                     SectionCard {
@@ -87,7 +87,7 @@ fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
                             if (!n.isRead) Text("Новое", color = GoldPrimary, style = MaterialTheme.typography.labelSmall)
                         }
                         Text(n.body, style = MaterialTheme.typography.bodyMedium)
-                        Text(n.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text(n.createdAt.take(19).replace('T', ' '), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -121,7 +121,7 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
         ) {
             SectionCard {
                 Text("Аккаунт", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("Профиль, уведомления и дополнительные возможности", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Профиль, уведомления и дополнительные возможности", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { onNavigate(AppRoute.Profile) }, modifier = Modifier.weight(1f)) { Text("Профиль") }
                     OutlinedButton(onClick = { onNavigate(AppRoute.Notifications) }, modifier = Modifier.weight(1f)) { Text("Уведомления") }
@@ -134,7 +134,7 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
 
             SectionCard {
                 Text("NEROGRAM", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = GoldPrimary)
-                Text("Доступные параметры интерфейса и приложения", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Доступные параметры интерфейса и приложения", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 HorizontalDivider()
                 Text("Оформление", fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -149,14 +149,14 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Уведомления приложения")
-                        Text("Локальный переключатель; доставка push пока не подключена", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text("Локальный переключатель; доставка push пока не подключена", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = vm.pushAlertsEnabled, onCheckedChange = { vm.updatePushAlertsEnabled(it) })
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Компактный список чатов")
-                        Text("Применяется к списку диалогов", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text("Применяется к списку диалогов", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = vm.compactChatMode, onCheckedChange = { vm.updateCompactChatMode(it) })
                 }
@@ -165,15 +165,15 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
             SectionCard {
                 Text("Конфиденциальность и безопасность", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text("Активные устройства и входы", fontWeight = FontWeight.Medium)
-                Text("Проверяй, где открыт твой аккаунт, и завершай ненужные сессии ниже.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Проверяй, где открыт твой аккаунт, и завершай ненужные сессии ниже.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 HorizontalDivider()
                 Text("Защита аккаунта", fontWeight = FontWeight.Medium)
-                Text("Не передавай коды входа другим людям. NeroGram никогда не должен просить прислать пароль или код в чат.", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Не передавай коды входа другим людям. NeroGram никогда не должен просить прислать пароль или код в чат.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             SectionCard {
                 Text("Сервер и связь", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text("URL: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("URL: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Статус: $serverHealth", color = GoldPrimary)
                 OutlinedButton(
                     modifier = Modifier.fillMaxWidth(),
@@ -194,7 +194,7 @@ fun SettingsScreen(vm: SessionViewModel, onBack: () -> Unit, onNavigate: (AppRou
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
                             Text(s.deviceInfo + if (s.current) " (текущая)" else "", fontWeight = FontWeight.Medium)
-                            Text("Создана ${s.createdAt.take(10)} · до ${s.expiresAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                            Text("Создана ${s.createdAt.take(10)} · до ${s.expiresAt.take(10)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     HorizontalDivider()
@@ -232,11 +232,11 @@ fun AboutScreen(onBack: () -> Unit) {
             SectionCard {
                 Text("NEROGRAM", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = GoldPrimary)
                 Text("Версия приложения: ${BuildConfig.VERSION_NAME} (код ${BuildConfig.VERSION_CODE})")
-                Text("Сервер: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Сервер: ${ApiClient.baseUrl}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     "Самостоятельный мессенджер и цифровая экосистема: собственные аккаунты, виртуальные номера, NEROGRAM STARS, Premium, подарки, коллекции, Marketplace и боты.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -244,11 +244,11 @@ fun AboutScreen(onBack: () -> Unit) {
                 Text("Официальные APK-релизы (NEROGRAM APK BOT)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 StatusBanner(error, isError = true)
                 if (releases.isEmpty() && error == null) {
-                    Text("История релизов пуста", color = TextSecondary)
+                    Text("История релизов пуста", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     releases.forEach { r ->
                         Text("v${r.versionName} (сборка ${r.versionCode}) · ${formatBytes(r.sizeBytes)}", fontWeight = FontWeight.SemiBold, color = GoldPrimary)
-                        Text("SHA-256: ${r.sha256}", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Text("SHA-256: ${r.sha256}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (r.notes.isNotBlank()) Text(r.notes, style = MaterialTheme.typography.bodySmall)
                         HorizontalDivider()
                     }
