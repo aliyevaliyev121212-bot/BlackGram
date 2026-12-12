@@ -50,7 +50,8 @@ class ServerLogicTest {
         val rl = RateLimiter(maxHits = 3, windowMs = 1000)
         repeat(3) { assertTrue(rl.allow("ip", now = 0)) }
         assertFalse(rl.allow("ip", now = 10))
-        assertTrue(rl.allow("ip", now = 2000))
+        assertTrue(rl.allow("ip", now = 1000))
+        assertTrue(rl.allow("another-ip", now = 10))
     }
 
     @Test fun otpGenerationAndHashing() {
