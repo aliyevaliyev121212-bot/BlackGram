@@ -35,7 +35,7 @@ import app.blackgram.ui.theme.GoldPrimary
 import app.blackgram.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
 
-/** Экран выдачи внутренних номеров BLACKGRAM. */
+/** Экран выдачи внутренних номеров NEROGRAM. */
 @Composable
 fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -70,9 +70,9 @@ fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) 
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("Виртуальные номера BLACKGRAM", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                Text("Виртуальные номера NEROGRAM", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
                 Text(
-                    "Это внутренний номер аккаунта BLACKGRAM, а не SIM-карта. Он не принимает обычные SMS и звонки.",
+                    "Это внутренний номер аккаунта NEROGRAM, а не SIM-карта. Он не принимает обычные SMS и звонки.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                 )
