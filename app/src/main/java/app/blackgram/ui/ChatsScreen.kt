@@ -142,7 +142,14 @@ fun ChatsScreen(
                     onValueChange = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
                     singleLine = true,
-                    placeholder = { Text("Поиск по имени или username") },
+                    placeholder = { Text("Поиск по имени, username или последнему сообщению") },
+                    trailingIcon = {
+                        if (searchQuery.isNotBlank()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = "Очистить поиск")
+                            }
+                        }
+                    },
                 )
             }
             Row(
