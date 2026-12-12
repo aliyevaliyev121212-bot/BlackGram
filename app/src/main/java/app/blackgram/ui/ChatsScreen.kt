@@ -169,7 +169,7 @@ fun ChatsScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(padding)) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(padding)) {
             if (searchOpen) {
                 OutlinedTextField(
                     value = searchQuery,
@@ -546,14 +546,14 @@ fun ChatDetailScreen(
                         if (inventoryLoading) {
                             CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                         } else {
-                            Icon(Icons.Filled.CardGiftcard, contentDescription = "Отправить подарок", tint = GoldPrimary)
+                            Icon(Icons.Filled.CardGiftcard, contentDescription = "Отправить подарок", tint = Color.White)
                         }
                     }
                 },
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
+        Column(Modifier.fillMaxSize().background(Color(0xFFE7EBF0)).padding(padding).imePadding()) {
             if (partnerTyping) {
                 Text(
                     "печатает…",
@@ -654,7 +654,7 @@ fun ChatDetailScreen(
                                         bottomStart = 4.dp,
                                     )
                                 )
-                                .background(if (isMine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                                .background(if (isMine) Color(0xFFE2FFC7) else Color.White)
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
@@ -774,9 +774,9 @@ fun ChatDetailScreen(
                     maxLines = 4,
                     shape = RoundedCornerShape(24.dp),
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        disabledContainerColor = Color.White,
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                         disabledIndicatorColor = Color.Transparent,
@@ -788,7 +788,7 @@ fun ChatDetailScreen(
                     enabled = !uploading && !sending && text.isNotBlank(),
                     onClick = { sendText() },
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Отправить", tint = GoldPrimary)
+                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Отправить", tint = MaterialTheme.colorScheme.primary)
                 }
             }
         }
