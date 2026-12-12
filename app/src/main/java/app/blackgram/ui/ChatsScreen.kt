@@ -267,6 +267,7 @@ fun ChatDetailScreen(
     val listState = rememberLazyListState()
 
     var messages by remember { mutableStateOf<List<MessageDto>>(emptyList()) }
+    var loadingMessages by remember { mutableStateOf(true) }
     var chatPartner by remember { mutableStateOf<ChatPartnerDto?>(null) }
     var hasOlderMessages by remember { mutableStateOf(false) }
     var loadingOlderMessages by remember { mutableStateOf(false) }
@@ -278,6 +279,8 @@ fun ChatDetailScreen(
     var myInventory by remember { mutableStateOf<List<GiftItemDto>>(emptyList()) }
 
     suspend fun loadMessages() {
+        loadingMessages = true
+        error = null
         ApiClient.chatMessages(chatId).fold(
             onSuccess = {
                 messages = it
@@ -286,6 +289,7 @@ fun ChatDetailScreen(
             },
             onFailure = { error = it.userMessage() },
         )
+        loadingMessages = false
     }
 
     fun loadOlderMessages() {
@@ -418,6 +422,23 @@ fun ChatDetailScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding()) {
             StatusBanner(error, isError = true)
+            if (loadingMessages && messages.isEmpty()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (error != null && messages.isEmpty()) {
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text("Не удалось загрузить сообщения", style = MaterialTheme.typography.titleSmall)
+                    Text(error.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { scope.launch { loadMessages() } }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Повторить")
+                    }
+                }
+            } else {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp),
@@ -508,6 +529,7 @@ fun ChatDetailScreen(
                         }
                     }
                 }
+            }
             }
 
             HorizontalDivider()
