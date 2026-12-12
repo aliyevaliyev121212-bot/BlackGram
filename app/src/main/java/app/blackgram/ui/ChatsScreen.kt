@@ -87,6 +87,7 @@ import app.blackgram.net.userMessage
 import app.blackgram.ui.theme.GoldPrimary
 import app.blackgram.ui.theme.TextSecondary
 import coil.compose.AsyncImage
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
 import java.time.LocalDate
