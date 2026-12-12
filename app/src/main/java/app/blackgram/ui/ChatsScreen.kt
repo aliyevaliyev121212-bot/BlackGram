@@ -296,6 +296,7 @@ fun ChatDetailScreen(
     var uploading by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var showGiftDialog by remember { mutableStateOf(false) }
+    var inventoryLoading by remember { mutableStateOf(false) }
     var myInventory by remember { mutableStateOf<List<GiftItemDto>>(emptyList()) }
 
     suspend fun loadMessages() {
@@ -428,13 +429,30 @@ fun ChatDetailScreen(
                 avatarUrl = chatPartner?.avatarUrl,
                 avatarPremium = chatPartner?.premiumUntil != null,
                 trailing = {
-                    IconButton(onClick = {
-                        scope.launch {
-                            ApiClient.inventory().onSuccess { myInventory = it }
-                            showGiftDialog = true
+                    IconButton(
+                        enabled = !inventoryLoading && !sending,
+                        onClick = {
+                            if (!inventoryLoading && !sending) {
+                                inventoryLoading = true
+                                error = null
+                                scope.launch {
+                                    ApiClient.inventory().fold(
+                                        onSuccess = {
+                                            myInventory = it
+                                            showGiftDialog = true
+                                        },
+                                        onFailure = { error = it.userMessage() },
+                                    )
+                                    inventoryLoading = false
+                                }
+                            }
+                        },
+                    ) {
+                        if (inventoryLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Filled.CardGiftcard, contentDescription = "Отправить подарок", tint = GoldPrimary)
                         }
-                    }) {
-                        Icon(Icons.Filled.CardGiftcard, contentDescription = "Отправить подарок", tint = GoldPrimary)
                     }
                 },
             )
