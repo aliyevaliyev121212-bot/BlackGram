@@ -11,3 +11,11 @@ CREATE TABLE chat_members (
 );
 
 CREATE INDEX idx_chat_members_user ON chat_members(user_id, chat_id);
+
+INSERT INTO chat_members (chat_id, user_id, role)
+SELECT id, user_a, 'MEMBER' FROM chats
+ON CONFLICT (chat_id, user_id) DO NOTHING;
+
+INSERT INTO chat_members (chat_id, user_id, role)
+SELECT id, user_b, 'MEMBER' FROM chats
+ON CONFLICT (chat_id, user_id) DO NOTHING;
