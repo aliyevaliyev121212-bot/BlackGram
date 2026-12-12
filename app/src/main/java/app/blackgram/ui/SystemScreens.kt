@@ -88,6 +88,31 @@ fun NotificationsScreen(vm: SessionViewModel, onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            SectionCard {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Центр уведомлений", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (list.isEmpty()) "Все важные события NeroGram будут здесь"
+                            else "Всего: ${list.size} · Непрочитано: ${list.count { !it.isRead }}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (list.any { !it.isRead }) {
+                        Text(
+                            list.count { !it.isRead }.toString(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = GoldPrimary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
             StatusBanner(status, isError = false)
             StatusBanner(loadError, isError = true)
             if (loading && list.isEmpty()) {
