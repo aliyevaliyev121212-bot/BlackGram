@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.PersonSearch
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DrawerValue
@@ -20,6 +23,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -157,7 +162,39 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
             }
         },
     ) {
-        Scaffold { padding ->
+        Scaffold(
+            bottomBar = {
+                val primaryRoutes = setOf<AppRoute>(AppRoute.Chats, AppRoute.UserSearch, AppRoute.Profile, AppRoute.Settings)
+                if (current in primaryRoutes) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                        NavigationBarItem(
+                            selected = current == AppRoute.Chats,
+                            onClick = { backStack.clear(); backStack.add(AppRoute.Chats) },
+                            icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
+                            label = { Text("Чаты") },
+                        )
+                        NavigationBarItem(
+                            selected = current == AppRoute.UserSearch,
+                            onClick = { backStack.clear(); backStack.add(AppRoute.UserSearch) },
+                            icon = { Icon(Icons.Filled.PersonSearch, contentDescription = null) },
+                            label = { Text("Контакты") },
+                        )
+                        NavigationBarItem(
+                            selected = current == AppRoute.Profile,
+                            onClick = { backStack.clear(); backStack.add(AppRoute.Profile) },
+                            icon = { Icon(Icons.Filled.AccountCircle, contentDescription = null) },
+                            label = { Text("Профиль") },
+                        )
+                        NavigationBarItem(
+                            selected = current == AppRoute.Settings,
+                            onClick = { backStack.clear(); backStack.add(AppRoute.Settings) },
+                            icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                            label = { Text("Настройки") },
+                        )
+                    }
+                }
+            },
+        ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
                 when (val r = current) {
                     AppRoute.Home -> HomeScreen(vm, user, ::navigate)
