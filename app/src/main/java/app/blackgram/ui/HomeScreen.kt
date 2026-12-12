@@ -134,7 +134,10 @@ fun HomeScreen(
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {\n            Text("СЕРВИСЫ NEROGRAM", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)\n            Text("Экосистема", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)\n        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text("СЕРВИСЫ NEROGRAM", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Text("Экосистема", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        }
         QuickActionGrid(
             items = listOf(
                 Triple("Номера", Icons.Filled.Dialpad, AppRoute.NumberPicker),
