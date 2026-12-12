@@ -91,7 +91,7 @@ fun ProfileScreen(
                 Column(Modifier.weight(1f)) {
                     Text(user.displayName.ifBlank { user.username }, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     Text("@${user.username} · ${user.role}", color = GoldPrimary, style = MaterialTheme.typography.bodySmall)
-                    Text("Регистрация: ${user.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text("Регистрация: ${user.createdAt.take(10)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             OutlinedButton(enabled = !busy, onClick = { avatarPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
@@ -102,11 +102,11 @@ fun ProfileScreen(
         SectionCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
-                    Text("Баланс Stars", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("Баланс Stars", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("${user.stars} ★", style = MaterialTheme.typography.titleLarge, color = GoldPrimary, fontWeight = FontWeight.Bold)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("NEROGRAM Premium", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Text("NEROGRAM Premium", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(user.premiumUntil?.let { "до ${it.take(10)}" } ?: "Не подключён", fontWeight = FontWeight.Medium)
                 }
             }
@@ -123,7 +123,7 @@ fun ProfileScreen(
                 OutlinedButton(onClick = { onNavigate(AppRoute.NumberPicker) }) { Text("Управлять") }
             }
             if (user.numbers.isEmpty()) {
-                Text("Номера пока не получены", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                Text("Номера пока не получены", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 user.numbers.forEach { Text(it, style = MaterialTheme.typography.titleMedium, color = GoldPrimary) }
             }

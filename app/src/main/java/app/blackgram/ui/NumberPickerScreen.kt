@@ -74,7 +74,7 @@ fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) 
                 Text(
                     "Это внутренний номер аккаунта NEROGRAM, а не SIM-карта. Он не принимает обычные SMS и звонки.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -106,7 +106,7 @@ fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) 
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     if (alreadyHasRegion) {
-                        Text("У вас уже есть номер этого региона.", color = TextSecondary)
+                        Text("У вас уже есть номер этого региона.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else if (region.allowCustom) {
                         OutlinedTextField(
                             value = customSuffix,
@@ -147,7 +147,7 @@ fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) 
                         ) { Text(if (busy) "Проверяем…" else "Проверить номер") }
                         checkedNumber?.let { Text("Номер: $it", color = GoldPrimary, fontWeight = FontWeight.SemiBold) }
                     } else {
-                        Text("Номер будет подобран автоматически.", color = TextSecondary)
+                        Text("Номер будет подобран автоматически.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
                     if (user.stars < region.priceStars) {

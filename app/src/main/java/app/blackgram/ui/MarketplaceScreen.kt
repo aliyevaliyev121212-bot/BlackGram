@@ -113,7 +113,7 @@ fun MarketplaceScreen(vm: SessionViewModel, user: UserDto) {
             }
 
             if (listings.isEmpty()) {
-                SectionCard { Text("Активных лотов пока нет", color = TextSecondary) }
+                SectionCard { Text("Активных лотов пока нет", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 listings.forEach { l ->
                     SectionCard {
@@ -163,14 +163,14 @@ fun MarketplaceScreen(vm: SessionViewModel, user: UserDto) {
             }
         } else {
             if (deals.isEmpty()) {
-                SectionCard { Text("Завершённых сделок пока нет", color = TextSecondary) }
+                SectionCard { Text("Завершённых сделок пока нет", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 SectionCard {
                     deals.forEach { d ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(Modifier.weight(1f)) {
                                 Text("${d.itemName} #${d.serial} (${d.role})", fontWeight = FontWeight.Medium)
-                                Text("Контрагент: @${d.counterparty} · комиссия ${d.fee} ★", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                Text("Контрагент: @${d.counterparty} · комиссия ${d.fee} ★", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Text("${d.price} ★", color = GoldPrimary, fontWeight = FontWeight.SemiBold)
                         }

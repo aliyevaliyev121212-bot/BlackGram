@@ -426,7 +426,7 @@ private fun UsersSection() {
                 Column(Modifier.weight(1f)) {
                     Text("${u.username} · ${u.role} · ${u.stars} ★", fontWeight = FontWeight.SemiBold)
                     if (u.numbers.isNotEmpty()) Text(u.numbers.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = GoldPrimary)
-                    u.premiumUntil?.let { Text("Premium до ${it.take(10)}", style = MaterialTheme.typography.bodySmall, color = TextSecondary) }
+                    u.premiumUntil?.let { Text("Premium до ${it.take(10)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     if (u.isBanned) Text("ЗАБЛОКИРОВАН: ${u.banReason ?: ""}", color = CrimsonErr, style = MaterialTheme.typography.bodySmall)
                 }
                 if (u.role != "OWNER") {
@@ -462,7 +462,7 @@ private fun MarketModerationSection() {
 
     StatusBanner(status, isError = isError)
     if (reports.isEmpty()) {
-        SectionCard { Text("Жалоб на лоты Marketplace нет", color = TextSecondary) }
+        SectionCard { Text("Жалоб на лоты Marketplace нет", color = MaterialTheme.colorScheme.onSurfaceVariant) }
     } else {
         reports.forEach { r ->
             SectionCard {
@@ -546,7 +546,7 @@ private fun BotsAdminSection() {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("${b.name} (@${b.username})", fontWeight = FontWeight.SemiBold)
-                    Text("${b.category} · Одобрен: ${b.isApproved} · Активен: ${b.isActive}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text("${b.category} · Одобрен: ${b.isApproved} · Активен: ${b.isActive}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = b.isActive, onCheckedChange = { active ->
                     scope.launch { ApiClient.ownerUpdateBot(b.id, UpdateBotRequest(isActive = active)).onSuccess { load() } }
@@ -612,7 +612,7 @@ private fun ApkAdminSection() {
     releases.forEach { r ->
         SectionCard {
             Text("v${r.versionName} (сборка ${r.versionCode}) · ${formatBytes(r.sizeBytes)}", fontWeight = FontWeight.SemiBold, color = GoldPrimary)
-            Text("SHA-256: ${r.sha256}", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+            Text("SHA-256: ${r.sha256}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (r.notes.isNotBlank()) Text(r.notes, style = MaterialTheme.typography.bodySmall)
         }
     }

@@ -28,13 +28,13 @@ import app.blackgram.ui.theme.TextSecondary
 @Composable
 fun SplashScreen() {
     Box(
-        modifier = Modifier.fillMaxSize().background(BgObsidian),
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(Icons.Filled.Hexagon, contentDescription = "NEROGRAM", tint = GoldPrimary, modifier = Modifier.size(72.dp))
             Text("NEROGRAM", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
-            Text("Мессенджер и цифровая экосистема", style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+            Text("Мессенджер и цифровая экосистема", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
             CircularProgressIndicator(color = GoldPrimary, strokeWidth = 2.5.dp, modifier = Modifier.size(28.dp))
         }
