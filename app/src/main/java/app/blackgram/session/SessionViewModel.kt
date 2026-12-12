@@ -89,7 +89,7 @@ class SessionViewModel : ViewModel() {
         Session.save(res.token)
         _state.value = SessionState.LoggedIn(res.user)
         if (res.welcomeBonusAwarded) {
-            welcomeBanner = res.welcomeMessage ?: "Добро пожаловать в BLACKGRAM! Вам начислено 1000 STARS"
+            welcomeBanner = res.welcomeMessage ?: "Добро пожаловать в NEROGRAM! Вам начислено 1000 STARS"
         }
         ApiClient.connectWs(viewModelScope)
         viewModelScope.launch { refreshNotificationsCount() }
