@@ -110,7 +110,7 @@ private fun AuthenticatedShell(vm: SessionViewModel, user: UserDto) {
             ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.fillMaxWidth()) {
                     Column(
-                        Modifier.fillMaxWidth().background(Color(0xFF247DB8)).padding(start = 18.dp, end = 18.dp, top = 34.dp, bottom = 18.dp),
+                        Modifier.fillMaxWidth().clickable { open(AppRoute.Profile); scope.launch { drawerState.close() } }.background(Color(0xFF247DB8)).padding(start = 18.dp, end = 18.dp, top = 34.dp, bottom = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         UserAvatar(user.displayName.ifBlank { user.username }, user.avatarUrl, user.premiumUntil != null, size = 58.dp)
