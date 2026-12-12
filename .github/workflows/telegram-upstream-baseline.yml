@@ -1,0 +1,58 @@
+name: Telegram upstream baseline build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-upstream-baseline
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout NeroGram with Telegram source and nested submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install upstream SDK and native build tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Verify pinned Telegram source checkout
+        working-directory: upstream/Telegram
+        run: |
+          test "$(git rev-parse HEAD)" = "4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"
+          test -f TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+          test -f TMessagesProj/src/main/java/org/telegram/messenger/ConnectionsManager.java
+          echo "Pinned Telegram Android source and core MTProto classes are present."
+
+      - name: Build upstream debug APK (baseline only)
+        working-directory: upstream/Telegram
+        env:
+          GRADLE_OPTS: "-Xmx6g -XX:MaxMetaspaceSize=1g"
+        run: ./gradlew --no-daemon :TMessagesProj_App:assembleAfatDebug --stacktrace
+
+      - name: Upload upstream baseline APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegram-upstream-baseline-debug
+          path: upstream/Telegram/TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
