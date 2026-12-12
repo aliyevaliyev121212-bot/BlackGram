@@ -70,10 +70,6 @@ import app.blackgram.net.PublicUserDto
 import app.blackgram.net.SendMessageRequest
 import app.blackgram.net.UserDto
 import app.blackgram.net.userMessage
-import app.blackgram.ui.theme.BgElevated
-import app.blackgram.ui.theme.BgObsidian
-import app.blackgram.ui.theme.BgSurface
-import app.blackgram.ui.theme.GoldMuted
 import app.blackgram.ui.theme.GoldPrimary
 import app.blackgram.ui.theme.TextSecondary
 import coil.compose.AsyncImage
@@ -473,7 +469,7 @@ fun ChatDetailScreen(
 
             HorizontalDivider()
             Row(
-                Modifier.fillMaxWidth().background(BgObsidian).padding(8.dp),
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
