@@ -70,12 +70,15 @@ fun NumberPickerScreen(vm: SessionViewModel, user: UserDto, onBack: () -> Unit) 
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SectionCard {
-                Text("Виртуальные номера NEROGRAM", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
+                Text("Ваш номер NeroGram", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = GoldPrimary)
                 Text(
-                    "Это внутренний номер аккаунта NEROGRAM, а не SIM-карта. Он не принимает обычные SMS и звонки.",
+                    "Выберите доступный регион и получите внутренний номер аккаунта. Это не SIM-карта: обычные SMS и звонки на него не поступают.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = TextSecondary,
                 )
+                androidx.compose.material3.HorizontalDivider()
+                Text("ВАШИ НОМЕРА", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                Text("${user.numbers.size}", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
 
             if (regions.isNotEmpty()) {
