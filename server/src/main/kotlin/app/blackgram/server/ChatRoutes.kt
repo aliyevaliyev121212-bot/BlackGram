@@ -26,7 +26,7 @@ import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.Transaction
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.insert
-import org.jetbrains.exposed.sql.inList
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
 import org.jetbrains.exposed.sql.or
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
@@ -367,7 +367,7 @@ fun Route.chatRoutes(cfg: AppConfig, hub: ChatHub, urls: Urls) {
                         (Messages.senderId eq uid) and (Messages.clientMsgId eq clientMsgId)
                     }.singleOrNull()
                     if (dup != null) {
-                        return@dbQuery otherId to messageDto(dup, sender[Users.username], urls)
+                        return@dbQuery memberIds.filter { it != uid } to messageDto(dup, sender[Users.username], urls)
                     }
                 }
 
