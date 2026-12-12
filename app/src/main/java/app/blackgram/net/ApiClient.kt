@@ -339,6 +339,12 @@ object ApiClient {
     suspend fun updateBotPermissions(botId: Long, permissions: List<String>): Result<String> =
         runCatching { putJson<UpdateBotPermissionsRequest, OkBody>("/api/bots/$botId/permissions", UpdateBotPermissionsRequest(permissions)).message.orEmpty() }
 
+
+    suspend fun neroWallet(): Result<NeroWalletDto> = runCatching { getJson("/api/nerogram/wallet") }
+    suspend fun neroCoinLedger(): Result<List<NeroCoinEntryDto>> = runCatching { getJson("/api/nerogram/wallet/ledger") }
+    suspend fun ownerGrantNeroCoins(username: String, amount: Long): Result<String> =
+        runCatching { postJson<GrantNeroCoinsRequest, OkBody>("/api/owner/nerogram-coins/grant", GrantNeroCoinsRequest(username, amount)).message.orEmpty() }
+
     // ---------- OWNER ----------
     suspend fun ownerUsers(query: String): Result<List<UserDto>> =
         runCatching { getJson("/api/owner/users?query=${enc(query)}") }
