@@ -78,8 +78,10 @@ fun MarketplaceScreen(vm: SessionViewModel, user: UserDto) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("NEROGRAM Marketplace", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Ваш баланс: ${user.stars} STARS", color = GoldPrimary, fontWeight = FontWeight.SemiBold)
+        SectionCard {
+            Text("Marketplace", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text("Ваш баланс: ${user.stars} STARS", color = GoldPrimary, fontWeight = FontWeight.SemiBold)
+        }
 
         TabRow(selectedTabIndex = tab) {
             Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Лоты (${listings.size})") })
