@@ -1,39 +1,39 @@
-# NEROGRAM client decision
+# NEROGRAM client and server decision
 
-Status: selected source candidate; not yet forked, rebranded, built, or runtime-tested.
+Status: source candidates selected; no NEROGRAM fork, deployment, branded APK, or end-to-end runtime test exists yet.
 
 ## Selected stack
 
-- Server candidate: `iamxvbaba/gramsrv`, branch `main`.
+- Server candidate: `owpengram/owpengram-server`, branch `main`.
 - Android client candidate: `SandyTAP/owpengram-android-client`, branch `main`.
-- Client source: https://github.com/SandyTAP/owpengram-android-client
-- Client license: GPL-2.0. Any distributed derivative must comply with GPL-2.0, retain notices, and provide the corresponding source code.
-- Server license: Apache-2.0. Preserve its license and notices.
+- Server source: https://github.com/owpengram/owpengram-server
+- Android source: https://github.com/SandyTAP/owpengram-android-client
+- Server license: Apache-2.0; preserve its license and notices.
+- Android client license: GPL-2.0; any distributed derivative must retain notices and provide the corresponding source under the applicable GPL terms.
 
-## Why this client
+## Why this pair
 
-The client README documents a built-in server-selection flow with an `Add server` option. A self-hosted server can be entered by host/IP and MTProto port; for a single-server deployment, Multi-DC stays off and main DC defaults to 2. The client supports a custom RSA public key when the server uses one.
+The Android client README documents a multi-server sign-in flow with an Add server option. It accepts a host/IP and MTProto port; its documented defaults for a single-server deployment are Multi-DC off and main DC 2. The README says the default OwpenGram RSA key is built in, with a custom PEM key supported when an operator changes it.
 
-The gramsrv README documents its MTProto listener and an HTTP `/owpengram/server-info` endpoint that returns the public RSA key, home DC, and server identity. That makes the OwpenGram-family client a practical candidate for connecting to a private gramsrv deployment without hardcoding the endpoint into the app.
+The matching OwpenGram server README describes an MTProto backend intended to work with OwpenGram clients. It documents MTProto API layers 225-233, a same-port HTTP server-info endpoint, and self-configuration of the DC id, RSA key, and server identity. The server README also describes a first-run browser setup wizard and configurable external login-code delivery (SMS webhook or SMTP).
 
-## NEROGRAM client work
+This matching client/server family is a stronger starting point than the previously considered unrelated `iamxvbaba/gramsrv` candidate. This is a source-level compatibility decision only, not proof that a built NEROGRAM client has connected successfully.
 
-1. Fork the Android client into a NEROGRAM-owned repository; do not overwrite upstream.
-2. Change app label, package/application ID, launcher icon, splash, theme, strings, and user-facing branding to NEROGRAM.
-3. Remove or replace upstream public-server presets so the shipped client defaults to NEROGRAM's own server. Keep a user-visible server-selection or support route only if intentionally desired.
-4. Preserve the ability to retrieve the NEROGRAM server identity and RSA key from the server-info endpoint, or explicitly configure the generated public key.
-5. Keep server identity, API endpoint, and cryptographic key material consistent with the deployed server. Never reuse a test key for production.
-6. Build a debug APK and verify install/launch, server discovery, phone/email OTP, sign-up, sign-in, chat, media, group, push, and reconnect flows against the actual NEROGRAM server.
-7. Publish all modified client source and GPL-2.0 notices with any distributed APK.
+## NEROGRAM implementation plan
 
-## Server decision caveat
-
-The initial candidate remains `gramsrv` main because it has a documented monolithic Docker quick start and MTProto support. The upstream local quick start uses development OTP code `12345` and a shared public test RSA key. Those are local-test-only. Before public use, generate a private RSA identity, configure a real OTP delivery provider, use HTTPS for public links, lock down Admin/database/Redis ports, and configure backups.
+1. Create a separate NEROGRAM-owned fork of the Android client; do not overwrite upstream.
+2. Change app label, package/application ID, launcher icon, splash, theme, strings, and all user-facing branding to NEROGRAM.
+3. Remove or replace upstream public-server presets so the distributed client defaults to NEROGRAM's own server.
+4. Deploy the matching server and finish its first-run setup with a unique server identity and production credentials.
+5. Configure a real login-code delivery provider. Do not expose development OTP codes or sample credentials on a public server.
+6. Keep server identity, public address, MTProto port, DC id, and RSA key consistent between the server and client. Never reuse a public/test key for production.
+7. Build a debug APK and test install/launch, server discovery, registration, sign-in, chats, media, groups, calls, push, and reconnect against the deployed NEROGRAM server.
+8. Publish modified client source and required GPL-2.0 notices with any distributed APK.
 
 ## What is not done yet
 
 - No NEROGRAM-owned client fork has been created.
 - No NEROGRAM server is deployed.
 - No private production IP/domain, OTP provider credentials, or admin credentials are configured.
-- The Android client and server have not yet been built and tested together.
+- The Android client and server have not been built and tested together.
 - The existing BlackGram/NEROGRAM Compose app remains separate and is not an MTProto client.
