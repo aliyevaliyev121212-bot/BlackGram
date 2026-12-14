@@ -158,14 +158,14 @@ jobs:
           if [ -n "${CERT_SHA256:-}" ]; then
             CERT_ARGS+=( -F "certSha256=$CERT_SHA256" )
           fi
-          curl -sS --fail-with-body --retry 3 --max-time 900 \
+          curl -sS --fail-with-body --retry 3 --max-time 45 \
             -H "X-CI-Token: $TOKEN" \
             -F "apk=@$APK" \
             -F "versionName=$VERSION_NAME" \
             -F "versionCode=$VERSION_CODE" \
             "${CERT_ARGS[@]}" \
             --form-string "notes=${NOTES:0:400}" \
-            "$EFFECTIVE_SERVER_URL/api/ci/releases"
+            "$EFFECTIVE_SERVER_URL/api/ci/releases" || echo "::warning::Не удалось опубликовать APK в боте; артефакт будет загружен в GitHub Actions."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
