@@ -1,0 +1,100 @@
+name: Build NeroGram native Telegram client
+
+on:
+  push:
+    branches: [nerogram-native-telegram-client]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout NeroGram integration
+        uses: actions/checkout@v4
+
+      - name: Checkout OpenGram Android source
+        run: |
+          git clone --branch O10 --depth 1 --recurse-submodules --shallow-submodules https://github.com/owpengram/owpengram-android-client.git telegram-client
+          test -f telegram-client/gradlew
+          test -d telegram-client/TMessagesProj
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;27.2.12479018" "cmake;3.22.1"
+
+      - name: Apply NeroGram branding and private API credentials
+        working-directory: telegram-client
+        env:
+          NEROGRAM_API_ID: ${{ secrets.NEROGRAM_API_ID }}
+          NEROGRAM_API_HASH: ${{ secrets.NEROGRAM_API_HASH }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          api_id = os.environ.get("NEROGRAM_API_ID", "").strip()
+          api_hash = os.environ.get("NEROGRAM_API_HASH", "").strip()
+          if not re.fullmatch(r"[0-9]+", api_id):
+              raise SystemExit("Missing/invalid NEROGRAM_API_ID repository secret. Create your own Telegram API app at my.telegram.org.")
+          if not re.fullmatch(r"[a-fA-F0-9]{32}", api_hash):
+              raise SystemExit("Missing/invalid NEROGRAM_API_HASH repository secret. Create your own Telegram API app at my.telegram.org.")
+
+          build_vars = Path("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
+          source = build_vars.read_text()
+          source, n1 = re.subn(r"public static int APP_ID = [0-9]+;", f"public static int APP_ID = {api_id};", source)
+          source, n2 = re.subn(r'public static String APP_HASH = "[a-fA-F0-9]+";', f'public static String APP_HASH = "{api_hash}";', source)
+          if n1 != 1 or n2 != 1:
+              raise SystemExit("Could not safely set the Telegram API ID/hash.")
+          build_vars.write_text(source)
+
+          props = Path("gradle.properties")
+          p = props.read_text()
+          p = re.sub(r"(?m)^APP_PACKAGE=.*$", "APP_PACKAGE=com.nerogram.messenger", p)
+          if "APP_PACKAGE=" not in p:
+              p += "\nAPP_PACKAGE=com.nerogram.messenger\n"
+          p = re.sub(r"(?m)^OWPENGRAM_BUILD=.*$", "OWPENGRAM_BUILD=0", p)
+          props.write_text(p)
+
+          changed = 0
+          for strings in Path("TMessagesProj/src/main/res").glob("values*/strings.xml"):
+              s = strings.read_text(encoding="utf-8")
+              s = s.replace("OwpenGram", "NeroGram").replace("Owpengram", "NeroGram").replace("owpengram", "nerogram")
+              strings.write_text(s, encoding="utf-8")
+              changed += 1
+          if not changed:
+              raise SystemExit("No Android string resources found.")
+          print(f"Applied NeroGram branding to {changed} resource files.")
+          PY
+
+      - name: Build universal NeroGram APK
+        working-directory: telegram-client
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatRelease --no-daemon --stacktrace
+
+      - name: Verify APK output
+        working-directory: telegram-client
+        run: |
+          find TMessagesProj_AppStandalone/build/outputs/apk -type f -name '*.apk' -print -exec ls -lh {} \;
+          test -n "$(find TMessagesProj_AppStandalone/build/outputs/apk -type f -name '*.apk' -print -quit)"
+
+      - name: Upload NeroGram APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nerogram-native-apk
+          path: telegram-client/TMessagesProj_AppStandalone/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
