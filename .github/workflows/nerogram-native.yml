@@ -78,6 +78,22 @@ jobs:
               changed += 1
           if not changed:
               raise SystemExit("No Android string resources found.")
+          settings_activity = Path("TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java")
+          source = settings_activity.read_text(encoding="utf-8")
+          row_anchor = '        items.add(SettingCell.Factory.of(30, 0xFF6E7B86, 0xFF55606A, R.drawable.github_logo, "OwpenGram"));'
+          bot_row = row_anchor + '\n        items.add(SettingCell.Factory.of(31, 0xFF18A66A, 0xFF118454, R.drawable.settings_faq, "NeroGram: виртуальные номера"));'
+          if 'SettingCell.Factory.of(31,' not in source:
+              if row_anchor not in source:
+                  raise SystemExit("Could not find SettingsActivity help-section anchor.")
+              source = source.replace(row_anchor, bot_row, 1)
+          click_anchor = '            case 30:\\n                Browser.openUrl(getParentActivity(), org.telegram.owpengram.OwpengramServers.SERVER_REPO_URL);\\n                break;'
+          bot_click = click_anchor + '\\n            case 31:\\n                Browser.openUrl(getParentActivity(), "https://t.me/BLACKGRAM_APK_BOT");\\n                break;'
+          if 'case 31:' not in source:
+              if click_anchor not in source:
+                  raise SystemExit("Could not find SettingsActivity click-handler anchor.")
+              source = source.replace(click_anchor, bot_click, 1)
+          settings_activity.write_text(source, encoding="utf-8")
+          print("Added a NeroGram virtual-number bot entry to Android Settings.")
           print(f"Applied NeroGram branding to {changed} resource files.")
           PY
 
