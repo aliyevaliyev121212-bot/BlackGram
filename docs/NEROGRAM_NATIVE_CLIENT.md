@@ -14,4 +14,8 @@ The workflow deliberately fails if these are absent; it does not reuse another a
 
 ## Scope
 
-This is the native Telegram-like client foundation. NeroGram Stars, gifts/NFT marketplace, casino, OWNER panel, virtual-number service, and the NeroGram private server are separate integrations and are not made live merely by rebasing the client. Telegram network accounts and NeroGram private-server accounts must remain clearly separated.
+This is the native Telegram-like client foundation. The build workflow adds a Settings entry named NeroGram: виртуальные номера that opens the existing bot at https://t.me/BLACKGRAM_APK_BOT.
+
+The backend bot implementation already supports /start, /number, /code, and /status through AuthBotService. It allocates NeroGram internal virtual identifiers and sends NeroGram registration/login OTPs; these are not carrier SIM numbers and do not receive arbitrary third-party SMS. The separate BlackGram-Numbers-Bot Render service is a legacy webhook implementation and must not poll/set a webhook using the same Telegram bot token alongside the API server's getUpdates poller.
+
+NeroGram Stars, gifts/NFT marketplace, casino, OWNER panel, and the NeroGram private server are separate integrations and are not made live merely by rebasing the client. Telegram network accounts and NeroGram private-server accounts must remain clearly separated.
