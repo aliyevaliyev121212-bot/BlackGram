@@ -107,8 +107,8 @@ fun AuthScreen(vm: SessionViewModel) {
         }
 
         TabRow(selectedTabIndex = modeTab) {
-            Tab(selected = modeTab == 0, onClick = { modeTab = 0; error = null; info = null }, text = { Text("Авторизация") })
-            Tab(selected = modeTab == 1, onClick = { modeTab = 1; error = null; info = null }, text = { Text("Регистрация") })
+            Tab(selected = modeTab == 0, onClick = { modeTab = 0; error = null; info = null; codeRequested = false; otpCode = "" }, text = { Text("Авторизация") })
+            Tab(selected = modeTab == 1, onClick = { modeTab = 1; error = null; info = null; codeRequested = false; otpCode = "" }, text = { Text("Регистрация") })
         }
 
         if (!useAuthBot) {
@@ -165,13 +165,13 @@ fun AuthScreen(vm: SessionViewModel) {
             )
             OutlinedTextField(
                 value = virtualNumber,
-                onValueChange = { virtualNumber = it; codeRequested = false },
+                onValueChange = { virtualNumber = it; codeRequested = false; otpCode = ""; info = null; error = null },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Номер телефона") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             )
-            OutlinedButton(
+            Button(
                 enabled = !busy && virtualNumber.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
@@ -187,14 +187,16 @@ fun AuthScreen(vm: SessionViewModel) {
                 },
             ) { Text(if (busy) "Подождите…" else if (codeRequested) "Отправить код повторно" else "Продолжить") }
 
-            OutlinedTextField(
-                value = otpCode,
-                onValueChange = { otpCode = it.filter(Char::isDigit).take(6) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text("Код из сообщения") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
+            if (codeRequested) {
+                OutlinedTextField(
+                    value = otpCode,
+                    onValueChange = { otpCode = it.filter(Char::isDigit).take(6) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Код из сообщения") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
             if (modeTab == 1 && codeRequested) {
                 Text("Настройка профиля", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(
