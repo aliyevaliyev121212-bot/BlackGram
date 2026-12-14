@@ -1,5 +1,16 @@
 package app.blackgram.ui
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -263,6 +274,51 @@ fun CollectionsScreen(onBack: () -> Unit) {
     }
 }
 
+
+@Composable
+private fun RotatingGiftCard(item: GiftItemDto) {
+    val transition = rememberInfiniteTransition()
+    val rotation by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 6200),
+            repeatMode = RepeatMode.Restart,
+        ),
+    )
+    val rarity = rarityColor(item.model.rarity)
+    Box(
+        modifier = Modifier
+            .size(width = 104.dp, height = 132.dp)
+            .graphicsLayer {
+                rotationY = rotation
+                cameraDistance = 14f * density
+            }
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                Brush.linearGradient(
+                    listOf(rarity.copy(alpha = 0.95f), rarity.copy(alpha = 0.38f), MaterialTheme.colorScheme.surfaceVariant)
+                )
+            )
+            .border(1.dp, rarity.copy(alpha = 0.85f), RoundedCornerShape(16.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        AsyncImage(
+            model = item.model.imageUrl,
+            contentDescription = "NFT ${item.model.name}",
+            modifier = Modifier.fillMaxSize().padding(8.dp),
+            contentScale = ContentScale.Fit,
+        )
+        Text(
+            text = "#${item.serial}",
+            modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
 /** Экран 14: Инвентарь — предметы пользователя, продажа на маркете, передача и история перемещений. */
 @Composable
 fun InventoryScreen(onBack: () -> Unit) {
@@ -317,12 +373,7 @@ fun InventoryScreen(onBack: () -> Unit) {
                 items.forEach { item ->
                     SectionCard {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            AsyncImage(
-                                model = item.model.imageUrl,
-                                contentDescription = item.model.name,
-                                modifier = Modifier.size(60.dp).clip(RoundedCornerShape(10.dp)),
-                                contentScale = ContentScale.Crop,
-                            )
+                            RotatingGiftCard(item)
                             Column(Modifier.weight(1f)) {
                                 Text("${item.model.name} #${item.serial}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 Text("${item.model.rarity} · ID предмета ${item.id}", style = MaterialTheme.typography.bodySmall, color = rarityColor(item.model.rarity))
