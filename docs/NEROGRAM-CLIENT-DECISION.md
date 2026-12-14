@@ -19,6 +19,14 @@ The matching OwpenGram server README describes an MTProto backend intended to wo
 
 This matching client/server family is a stronger starting point than the previously considered unrelated `iamxvbaba/gramsrv` candidate. This is a source-level compatibility decision only, not proof that a built NEROGRAM client has connected successfully.
 
+## Android source inspection findings
+
+The Android source is a full Telegram-derived Java/NDK application, not a small wrapper. The repository has a dedicated server-selection flow (`ServerSelectFragment`), custom-server editor (`AddServerFragment`), server registry (`OwpengramServers`), and per-account server selection storage. The custom-server form supports host, port, optional RSA PEM, and single-/multi-DC configuration.
+
+The current upstream branding is not yet NEROGRAM: the application ID is currently `com.sandydev.sumegram`, the app display name is `SumeGram`, and the Gradle APK output name is `SumeGram.apk`. Branding also appears in the server registry and many localized string resources. These are concrete files/areas that must be changed in a fork. The app uses native C++/JNI and a large Gradle build, so a simple string replacement is not enough.
+
+**Build-security warning:** the inspected upstream `gradle.properties` contains signing-password values in source control. Do not copy those credentials or reuse the upstream release keystore. NEROGRAM must use a newly generated private signing key and secrets stored in GitHub Actions secrets (or a local untracked properties file). Treat any exposed upstream signing credentials as compromised.
+
 ## NEROGRAM implementation plan
 
 1. Create a separate NEROGRAM-owned fork of the Android client; do not overwrite upstream.
